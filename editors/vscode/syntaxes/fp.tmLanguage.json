@@ -1,0 +1,87 @@
+{
+ "$comment": "Written by tools/gen_textmate.py. Do not edit.",
+ "name": "Fahr prover",
+ "scopeName": "source.fp",
+ "fileTypes": [
+  "fp"
+ ],
+ "patterns": [
+  {
+   "begin": "/\\*",
+   "end": "\\*/",
+   "name": "comment.block.fp"
+  },
+  {
+   "match": "//.*$",
+   "name": "comment.line.double-slash.fp"
+  },
+  {
+   "match": "\"[^\"\\n]*\"",
+   "name": "string.quoted.double.fp"
+  },
+  {
+   "match": "(?<![\\w'])\\d+(?![\\w])",
+   "name": "constant.numeric.fp"
+  },
+  {
+   "match": "'[A-Za-z][\\w]*",
+   "name": "entity.name.type.variable.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:import)(?![\\w'])",
+   "name": "keyword.control.import.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:example|theorem|spec|fn)(?![\\w'])",
+   "name": "storage.type.function.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:struct)(?![\\w'])",
+   "name": "storage.type.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:match|else|if)(?![\\w'])",
+   "name": "keyword.control.conditional.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:while|for)(?![\\w'])",
+   "name": "keyword.control.loop.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:return)(?![\\w'])",
+   "name": "keyword.control.return.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:contradiction|decreases|invariant|requires|ensures|assert|have|with|by)(?![\\w'])",
+   "name": "keyword.other.contract.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:exists|forall|where|let|in)(?![\\w'])",
+   "name": "keyword.other.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:write|read)(?![\\w'])",
+   "name": "storage.modifier.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:implies|subset|and|not|or)(?![\\w'])",
+   "name": "keyword.operator.word.fp"
+  },
+  {
+   "match": "(?<![\\w'])(?:false|true)(?![\\w'])",
+   "name": "constant.language.boolean.fp"
+  },
+  {
+   "match": "(?<![\\w'])([A-Za-z_][\\w]*'*)(?=\\s*\\()",
+   "name": "entity.name.function.fp"
+  },
+  {
+   "match": "(?<=[^.]\\.)([A-Za-z_][\\w]*)",
+   "name": "variable.other.property.fp"
+  },
+  {
+   "match": "->|=>|\\+\\+|--|\\+=|-=|==|!=|<=|>=|[-+*/%<>=|]",
+   "name": "keyword.operator.fp"
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "$comment": "Written by tools/gen_textmate.py. Do not edit.",
+ "name": "microFahr",
+ "scopeName": "source.mfahr",
+ "fileTypes": [
+  "mfahr"
+ ],
+ "patterns": [
+  {
+   "begin": "^(?=(?:spec|theorem|example)\\b)",
+   "end": "^(\\})",
+   "endCaptures": {
+    "1": {
+     "name": "punctuation.section.block.end.fp"
+    }
+   },
+   "contentName": "meta.embedded.block.fp",
+   "patterns": [
+    {
+     "include": "source.fp"
+    }
+   ]
+  },
+  {
+   "begin": "/\\*",
+   "end": "\\*/",
+   "name": "comment.block.mfahr"
+  },
+  {
+   "match": "//.*$",
+   "name": "comment.line.double-slash.mfahr"
+  },
+  {
+   "match": "^\\s*(@)([A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z_][A-Za-z0-9_]*)*)(?=\\s*\\()",
+   "captures": {
+    "1": {
+     "name": "punctuation.definition.label.mfahr"
+    },
+    "2": {
+     "name": "entity.name.label.mfahr"
+    }
+   }
+  },
+  {
+   "begin": "\"",
+   "end": "\"|$",
+   "name": "string.quoted.double.mfahr",
+   "patterns": [
+    {
+     "match": "\\\\(?:[nt0\\\\'\\\"]|u\\{[0-9a-fA-F]+\\})",
+     "name": "constant.character.escape.mfahr"
+    }
+   ]
+  },
+  {
+   "match": "'(?:\\\\(?:[nt0\\\\'\\\"]|u\\{[0-9a-fA-F]+\\})|[^'\\\\])'",
+   "name": "constant.character.mfahr"
+  },
+  {
+   "match": "(?<![\\w.])\\d(?:_?\\d)*\\.\\d(?:_?\\d)*(?![\\w])",
+   "name": "constant.numeric.float.mfahr"
+  },
+  {
+   "match": "(?<![\\w.])(?:0x[0-9a-fA-F](?:_?[0-9a-fA-F])*|0b[01](?:_?[01])*|\\d(?:_?\\d)*)(?![\\w])",
+   "name": "constant.numeric.integer.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:else|if)(?![\\w-])",
+   "name": "keyword.control.conditional.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:continue|break|while|for)(?![\\w-])",
+   "name": "keyword.control.loop.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:ret)(?![\\w-])",
+   "name": "keyword.control.return.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:skip)(?![\\w-])",
+   "name": "keyword.control.exception.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:struct)(?![\\w-])",
+   "name": "storage.type.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:global|const|edit|host|read|ngc|gc)(?![\\w-])",
+   "name": "storage.modifier.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:modulo)(?![\\w-])",
+   "name": "storage.modifier.overflow.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:adr|and|not|ptr|as|in|is|or)(?![\\w-])",
+   "name": "keyword.operator.word.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:decreases|invariant)(?![\\w-])",
+   "name": "keyword.other.contract.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:bool|void|f64|i16|i32|i64|u16|u32|u64|i8|u8)(?![\\w-])",
+   "name": "support.type.builtin.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:alloc|free)(?![\\w-])",
+   "name": "support.function.builtin.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:false|true)(?![\\w-])",
+   "name": "constant.language.boolean.mfahr"
+  },
+  {
+   "match": "(?<![\\w.-])(?:Undefined)(?![\\w-])",
+   "name": "constant.language.undefined.mfahr"
+  },
+  {
+   "match": "(?<![\\w-])([A-Z][A-Z0-9_]*)(?![\\w-])",
+   "name": "constant.other.label.mfahr"
+  },
+  {
+   "match": "(?<![\\w-])([A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z_][A-Za-z0-9_]*)*)(?=\\s*\\()",
+   "name": "entity.name.function.mfahr"
+  },
+  {
+   "match": "(?<=[^.]\\.)([A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z_][A-Za-z0-9_]*)*)",
+   "name": "variable.other.property.mfahr"
+  },
+  {
+   "match": "\\+\\+|--|==|!=|<=|>=|\\.\\.|[-+*/%&|!<>=]",
+   "name": "keyword.operator.mfahr"
+  }
+ ]
+}

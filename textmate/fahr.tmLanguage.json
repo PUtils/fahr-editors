@@ -1,0 +1,338 @@
+{
+ "$comment": "Written by tools/gen_textmate.py. Do not edit.",
+ "name": "Fahr",
+ "scopeName": "source.fahr",
+ "fileTypes": [
+  "fahr",
+  "ifahr"
+ ],
+ "patterns": [
+  {
+   "include": "#code"
+  }
+ ],
+ "repository": {
+  "code": {
+   "patterns": [
+    {
+     "begin": "/\\*",
+     "end": "\\*/",
+     "name": "comment.block.fahr"
+    },
+    {
+     "match": "//.*$",
+     "name": "comment.line.double-slash.fahr"
+    },
+    {
+     "match": "^\\s*(@)([A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z_][A-Za-z0-9_]*)*)(?=\\s*\\()",
+     "captures": {
+      "1": {
+       "name": "punctuation.definition.label.fahr"
+      },
+      "2": {
+       "name": "entity.name.label.fahr"
+      }
+     }
+    },
+    {
+     "match": "(@)([A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z_][A-Za-z0-9_]*)*)",
+     "captures": {
+      "1": {
+       "name": "punctuation.definition.label.fahr"
+      },
+      "2": {
+       "name": "entity.name.label.fahr"
+      }
+     }
+    },
+    {
+     "include": "#nano"
+    },
+    {
+     "include": "#raw"
+    },
+    {
+     "begin": "\\bc\"",
+     "end": "\"|$",
+     "name": "string.quoted.double.c.fahr",
+     "patterns": [
+      {
+       "match": "\\\\(?:[nt0\\\\'\\\"]|u\\{[0-9a-fA-F]+\\})",
+       "name": "constant.character.escape.fahr"
+      }
+     ]
+    },
+    {
+     "begin": "\"",
+     "end": "\"|$",
+     "name": "string.quoted.double.fahr",
+     "patterns": [
+      {
+       "match": "\\\\(?:[nt0\\\\'\\\"]|u\\{[0-9a-fA-F]+\\})",
+       "name": "constant.character.escape.fahr"
+      }
+     ]
+    },
+    {
+     "match": "'(?:\\\\(?:[nt0\\\\'\\\"]|u\\{[0-9a-fA-F]+\\})|[^'\\\\])'",
+     "name": "constant.character.fahr"
+    },
+    {
+     "include": "#template"
+    },
+    {
+     "match": "(?<![\\w.])\\d(?:_?\\d)*\\.\\d(?:_?\\d)*(?![\\w])",
+     "name": "constant.numeric.float.fahr"
+    },
+    {
+     "match": "(?<![\\w.])(?:0x[0-9a-fA-F](?:_?[0-9a-fA-F])*|0b[01](?:_?[01])*|\\d(?:_?\\d)*)(?![\\w])",
+     "name": "constant.numeric.integer.fahr"
+    },
+    {
+     "match": "(?<![\\w-])(?:[iu](?:4|8|16|32|64|128|256)|f8p|f8r|f16|f32|f64|f128|f256|infi|inff\\d*)(?![\\w-])",
+     "name": "support.type.builtin.fahr"
+    },
+    {
+     "match": "(?<![\\w-])(?:list|map|option|result|chan|thread|future)(?=\\s*<)",
+     "name": "support.type.builtin.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:fallthrough|default|switch|match|case|else|if)(?![\\w-])",
+     "name": "keyword.control.conditional.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:continue|break|while|over|for)(?![\\w-])",
+     "name": "keyword.control.loop.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:return|ret)(?![\\w-])",
+     "name": "keyword.control.return.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:throws|catch|throw|skip|try)(?![\\w-])",
+     "name": "keyword.control.exception.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:async|await|spawn)(?![\\w-])",
+     "name": "keyword.control.async.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:wait)(?![\\w-])(?!\\s*\\()",
+     "name": "keyword.control.async.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:import)(?![\\w-])",
+     "name": "keyword.control.import.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:protocol|struct|trait|enum|impl|fn)(?![\\w-])",
+     "name": "storage.type.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:recursive|unbound|global|strict|edit|host|lazy|read|ngc|gc)(?![\\w-])",
+     "name": "storage.modifier.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:ordered|nondet|many|slow|hot)(?![\\w-])(?!\\s*\\()",
+     "name": "storage.modifier.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:implies|with|adr|and|iff|not|ptr|as|in|is|or)(?![\\w-])",
+     "name": "keyword.operator.word.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:bits)(?![\\w-])(?!\\s*\\()",
+     "name": "keyword.operator.word.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:example|pattern|theorem|spec)(?![\\w-])(?!\\s*\\()",
+     "name": "storage.type.function.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:parse|lang)(?![\\w-])",
+     "name": "keyword.other.directive.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:fahrgpu|json|nano|csv|xml)(?![\\w-])(?!\\s*\\()",
+     "name": "keyword.other.directive.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:decreases|invariant|requires|ensures|assert|exists|forall)(?![\\w-])",
+     "name": "keyword.other.contract.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:have|by)(?![\\w-])(?!\\s*\\()",
+     "name": "keyword.other.contract.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:wassertive|assertive|modulo|clamp|panic)(?![\\w-])",
+     "name": "storage.modifier.overflow.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:arena|bool|void|any|str)(?![\\w-])",
+     "name": "support.type.builtin.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:index)(?![\\w-])(?!\\s*\\()",
+     "name": "support.type.builtin.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:alloc|free)(?![\\w-])",
+     "name": "support.function.builtin.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:false|true)(?![\\w-])",
+     "name": "constant.language.boolean.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:Undefined)(?![\\w-])",
+     "name": "constant.language.undefined.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:self)(?![\\w-])",
+     "name": "variable.language.self.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:goto)(?![\\w-])",
+     "name": "keyword.other.fahr"
+    },
+    {
+     "match": "(?<![\\w.-])(?:repeat|write|recv|send|err)(?![\\w-])(?!\\s*\\()",
+     "name": "keyword.other.fahr"
+    },
+    {
+     "match": "(?<![\\w-])([A-Z][A-Z0-9_]*)(?![\\w-])",
+     "name": "constant.other.label.fahr"
+    },
+    {
+     "match": "(?<![\\w-])([A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*)(?![\\w-])",
+     "name": "entity.name.type.fahr"
+    },
+    {
+     "match": "(?<![\\w-])([A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z_][A-Za-z0-9_]*)*)(?=\\s*(?:<[^<>;=]*(?:<[^<>;=]*>[^<>;=]*)*>\\s*)?\\()",
+     "name": "entity.name.function.fahr"
+    },
+    {
+     "match": "(?<=[^.]\\.)([A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z_][A-Za-z0-9_]*)*)",
+     "name": "variable.other.property.fahr"
+    },
+    {
+     "match": "\\?",
+     "name": "keyword.operator.try.fahr"
+    },
+    {
+     "match": "<==>|==>|<<\\||\\|>>|\\.\\.\\.|\\.\\.|\\+\\+|--|==|=>|!=|<=|>=|<<|>>|&&|\\|\\||##|[-+*/%^~!&|<>=#]",
+     "name": "keyword.operator.fahr"
+    },
+    {
+     "match": "[;,:.]",
+     "name": "punctuation.separator.fahr"
+    }
+   ]
+  },
+  "template": {
+   "begin": "`",
+   "end": "`",
+   "name": "string.template.fahr",
+   "patterns": [
+    {
+     "match": "\\\\.",
+     "name": "constant.character.escape.fahr"
+    },
+    {
+     "begin": "\\$\\{",
+     "end": "\\}",
+     "name": "meta.embedded.interpolation.fahr",
+     "beginCaptures": {
+      "0": {
+       "name": "punctuation.section.interpolation.begin.fahr"
+      }
+     },
+     "endCaptures": {
+      "0": {
+       "name": "punctuation.section.interpolation.end.fahr"
+      }
+     },
+     "patterns": [
+      {
+       "include": "#code"
+      }
+     ]
+    }
+   ]
+  },
+  "nano": {
+   "begin": "(?<![\\w-])(lang)\\s+(nano)\\b([^{]*)(\\{)",
+   "end": "\\}",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.other.directive.fahr"
+    },
+    "2": {
+     "name": "keyword.other.directive.fahr"
+    },
+    "3": {
+     "patterns": [
+      {
+       "include": "#code"
+      }
+     ]
+    },
+    "4": {
+     "name": "punctuation.section.block.begin.fahr"
+    }
+   },
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.section.block.end.fahr"
+    }
+   },
+   "contentName": "meta.embedded.block.nfahr",
+   "patterns": [
+    {
+     "include": "source.nfahr"
+    }
+   ]
+  },
+  "raw": {
+   "begin": "(?<![\\w-])(lang\\s+fahrgpu|(?:lazy|strict)\\s+parse(?:\\s+(?:json|xml|csv))?\\s*\\([^)]*\\))\\s*(\\{)",
+   "end": "\\}",
+   "beginCaptures": {
+    "1": {
+     "patterns": [
+      {
+       "include": "#code"
+      }
+     ]
+    },
+    "2": {
+     "name": "punctuation.section.block.begin.fahr"
+    }
+   },
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.section.block.end.fahr"
+    }
+   },
+   "contentName": "string.unquoted.raw.fahr",
+   "patterns": [
+    {
+     "include": "#raw_inner"
+    }
+   ]
+  },
+  "raw_inner": {
+   "patterns": [
+    {
+     "begin": "\\{",
+     "end": "\\}",
+     "patterns": [
+      {
+       "include": "#raw_inner"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

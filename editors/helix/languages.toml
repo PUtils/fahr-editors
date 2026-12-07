@@ -1,0 +1,70 @@
+# Add these to ~/.config/helix/languages.toml, with REPO set to where fahr-editors is, then:
+#   hx --grammar build
+#   cp -r REPO/editors/helix/runtime/queries/* ~/.config/helix/runtime/queries/
+
+[language-server.fahr-lsp]
+command = "fahr-lsp"
+args = ["--stdio"]
+# config = { frc = "/path/to/Fahr/frc/frc" }
+
+[[language]]
+name = "fahr"
+scope = "source.fahr"
+file-types = ["fahr", "ifahr"]
+comment-tokens = "//"
+block-comment-tokens = { start = "/*", end = "*/" }
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["fahr-lsp"]
+grammar = "fahr"
+
+[[language]]
+name = "fahr_config"
+scope = "source.fahr-config"
+file-types = [{ glob = "fahr.config" }]
+comment-tokens = "//"
+language-servers = ["fahr-lsp"]
+grammar = "fahr_config"
+
+[[language]]
+name = "mfahr"
+scope = "source.mfahr"
+file-types = ["mfahr"]
+comment-tokens = "//"
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["fahr-lsp"]
+grammar = "mfahr"
+
+[[language]]
+name = "nfahr"
+scope = "source.nfahr"
+file-types = ["nfahr"]
+comment-tokens = [";", "#"]
+language-servers = ["fahr-lsp"]
+grammar = "nfahr"
+
+[[language]]
+name = "fp"
+scope = "source.fp"
+file-types = ["fp"]
+comment-tokens = "//"
+grammar = "fp"
+
+[[grammar]]
+name = "fahr"
+source = { path = "REPO/tree-sitter/tree-sitter-fahr" }
+
+[[grammar]]
+name = "fahr_config"
+source = { path = "REPO/tree-sitter/tree-sitter-fahr_config" }
+
+[[grammar]]
+name = "mfahr"
+source = { path = "REPO/tree-sitter/tree-sitter-mfahr" }
+
+[[grammar]]
+name = "nfahr"
+source = { path = "REPO/tree-sitter/tree-sitter-nfahr" }
+
+[[grammar]]
+name = "fp"
+source = { path = "REPO/tree-sitter/tree-sitter-fp" }

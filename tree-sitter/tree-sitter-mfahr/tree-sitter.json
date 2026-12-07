@@ -1,0 +1,20 @@
+{
+  "grammars": [
+    {
+      "name": "mfahr",
+      "camelcase": "MicroFahr",
+      "scope": "source.mfahr",
+      "path": ".",
+      "file-types": ["mfahr"],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "injection-regex": "^mfahr$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "microFahr grammar for tree-sitter",
+    "links": { "repository": "https://example.invalid/fahr-editors" }
+  }
+}

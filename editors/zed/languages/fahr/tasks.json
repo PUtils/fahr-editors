@@ -1,0 +1,51 @@
+[
+  {
+    "label": "frc check $ZED_FILENAME",
+    "command": "frc",
+    "args": [
+      "check",
+      "$ZED_FILENAME"
+    ]
+  },
+  {
+    "label": "frc build $ZED_FILENAME",
+    "command": "frc",
+    "args": [
+      "build",
+      "$ZED_FILENAME"
+    ]
+  },
+  {
+    "label": "frc prove $ZED_FILENAME",
+    "command": "fahr-lsp",
+    "args": [
+      "prove",
+      "$ZED_FILENAME"
+    ]
+  },
+  {
+    "label": "frc hol $ZED_FILENAME",
+    "command": "frc",
+    "args": [
+      "hol",
+      "$ZED_FILENAME"
+    ]
+  },
+  {
+    "label": "frc asm $ZED_FILENAME",
+    "command": "frc",
+    "args": [
+      "asm",
+      "$ZED_FILENAME"
+    ]
+  },
+  {
+    "label": "frc fix $ZED_FILENAME --write",
+    "command": "frc",
+    "args": [
+      "fix",
+      "$ZED_FILENAME",
+      "--write"
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "grammars": [
+    {
+      "name": "nfahr",
+      "camelcase": "NanoFahr",
+      "scope": "source.nfahr",
+      "path": ".",
+      "file-types": ["nfahr"],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(nfahr|nano)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "nanoFahr assembly for tree-sitter",
+    "links": { "repository": "https://example.invalid/fahr-editors" }
+  }
+}

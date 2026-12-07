@@ -1,0 +1,10 @@
+{
+  "name": "fahr-lsp",
+  "version": "0.1.0",
+  "description": "A language server for Fahr, microFahr, nanoFahr assembly and the Fahr prover, driving frc, mfc and nfas",
+  "license": "MIT",
+  "bin": { "fahr-lsp": "fahr-lsp.js" },
+  "files": ["fahr-lsp.js"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test.js" }
+}

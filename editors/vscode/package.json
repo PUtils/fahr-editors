@@ -1,0 +1,252 @@
+{
+  "name": "fahr",
+  "displayName": "Fahr",
+  "description": "Fahr, microFahr, nanoFahr assembly and the Fahr prover: highlighting, frc's diagnostics and fixes, hover from the reference, and frc build, prove and the HOL4 check",
+  "version": "0.1.0",
+  "publisher": "fahr",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "fahr",
+        "aliases": [
+          "Fahr"
+        ],
+        "extensions": [
+          ".fahr",
+          ".ifahr"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "fahr-config",
+        "aliases": [
+          "fahr.config"
+        ],
+        "filenames": [
+          "fahr.config"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "mfahr",
+        "aliases": [
+          "microFahr"
+        ],
+        "extensions": [
+          ".mfahr"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "nfahr",
+        "aliases": [
+          "nanoFahr assembly"
+        ],
+        "extensions": [
+          ".nfahr"
+        ],
+        "configuration": "./language-configuration-asm.json"
+      },
+      {
+        "id": "fp",
+        "aliases": [
+          "Fahr prover"
+        ],
+        "extensions": [
+          ".fp"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "fahr",
+        "scopeName": "source.fahr",
+        "path": "./syntaxes/fahr.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.nfahr": "nfahr"
+        }
+      },
+      {
+        "language": "fahr-config",
+        "scopeName": "source.fahr-config",
+        "path": "./syntaxes/fahr-config.tmLanguage.json"
+      },
+      {
+        "language": "mfahr",
+        "scopeName": "source.mfahr",
+        "path": "./syntaxes/mfahr.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.fp": "fp"
+        }
+      },
+      {
+        "language": "nfahr",
+        "scopeName": "source.nfahr",
+        "path": "./syntaxes/nfahr.tmLanguage.json"
+      },
+      {
+        "language": "fp",
+        "scopeName": "source.fp",
+        "path": "./syntaxes/fp.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Fahr",
+      "properties": {
+        "fahr.frc": {
+          "type": "string",
+          "default": "",
+          "description": "The frc script, as Fahr/frc/frc. Empty: frc on PATH, or frc/frc in a folder above the file."
+        },
+        "fahr.mfc": {
+          "type": "string",
+          "default": "",
+          "description": "microFahr's mfc. Empty: mfc on PATH, or microFahr/build/mfc next to the Fahr repository."
+        },
+        "fahr.nfas": {
+          "type": "string",
+          "default": "",
+          "description": "nanoFahr's assembler nfas. Empty: nfas on PATH, or the build folder of microFahr or nanoFahr."
+        },
+        "fahr.holdir": {
+          "type": "string",
+          "default": "",
+          "description": "HOL4's folder, for frc prove and the HOL4 check. Empty: HOLDIR from the environment."
+        },
+        "fahr.server": {
+          "type": "string",
+          "default": "",
+          "description": "The language server, fahr-lsp.js. Empty: the one in this extension."
+        },
+        "fahr.fahrRepo": {
+          "type": "string",
+          "default": "",
+          "description": "The Fahr repository, for hover. Empty: found from frc."
+        },
+        "fahr.microFahrRepo": {
+          "type": "string",
+          "default": "",
+          "description": "The microFahr repository, for hover. Empty: next to the Fahr repository."
+        },
+        "fahr.nanoFahrRepo": {
+          "type": "string",
+          "default": "",
+          "description": "The nanoFahr repository, for hover. Empty: next to the Fahr repository."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "fahr.build",
+        "title": "frc build",
+        "category": "Fahr"
+      },
+      {
+        "command": "fahr.check",
+        "title": "frc check",
+        "category": "Fahr"
+      },
+      {
+        "command": "fahr.prove",
+        "title": "frc prove",
+        "category": "Fahr"
+      },
+      {
+        "command": "fahr.holCheck",
+        "title": "Check the build in HOL4 (hol/check)",
+        "category": "Fahr"
+      },
+      {
+        "command": "fahr.hol",
+        "title": "frc hol: show as the HOL4 definition",
+        "category": "Fahr"
+      },
+      {
+        "command": "fahr.asm",
+        "title": "frc asm: show as nanoFahr assembly",
+        "category": "Fahr"
+      },
+      {
+        "command": "fahr.fix",
+        "title": "frc fix: apply the fix for the first error",
+        "category": "Fahr"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "fahr.build",
+          "when": "editorLangId == fahr"
+        },
+        {
+          "command": "fahr.check",
+          "when": "editorLangId == fahr"
+        },
+        {
+          "command": "fahr.prove",
+          "when": "editorLangId == fahr"
+        },
+        {
+          "command": "fahr.holCheck",
+          "when": "editorLangId == fahr"
+        },
+        {
+          "command": "fahr.hol",
+          "when": "editorLangId == fahr"
+        },
+        {
+          "command": "fahr.asm",
+          "when": "editorLangId == fahr"
+        },
+        {
+          "command": "fahr.fix",
+          "when": "editorLangId == fahr || editorLangId == fahr-config"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "command": "fahr.build",
+          "when": "editorLangId == fahr",
+          "group": "navigation@1"
+        },
+        {
+          "command": "fahr.prove",
+          "when": "editorLangId == fahr",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "problemMatchers": [
+      {
+        "name": "frc",
+        "label": "frc --concise, mfc and fahr-lsp prove",
+        "owner": "fahr",
+        "fileLocation": [
+          "autoDetect",
+          "${fileDirname}"
+        ],
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    ]
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  }
+}

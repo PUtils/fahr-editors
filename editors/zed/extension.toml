@@ -1,0 +1,37 @@
+# Written by tools/sync_editors.py. The grammars are this repository's, at the commit it was run at.
+id = "fahr"
+name = "Fahr"
+version = "0.1.0"
+schema_version = 1
+authors = []
+description = "Fahr, microFahr, nanoFahr assembly and the Fahr prover: tree-sitter highlighting, and frc's diagnostics through fahr-lsp"
+repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
+
+[grammars.fahr]
+repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
+rev = "COMMIT-THIS-REPOSITORY-FIRST"
+path = "tree-sitter/tree-sitter-fahr"
+
+[grammars.fahr_config]
+repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
+rev = "COMMIT-THIS-REPOSITORY-FIRST"
+path = "tree-sitter/tree-sitter-fahr_config"
+
+[grammars.mfahr]
+repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
+rev = "COMMIT-THIS-REPOSITORY-FIRST"
+path = "tree-sitter/tree-sitter-mfahr"
+
+[grammars.nfahr]
+repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
+rev = "COMMIT-THIS-REPOSITORY-FIRST"
+path = "tree-sitter/tree-sitter-nfahr"
+
+[grammars.fp]
+repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
+rev = "COMMIT-THIS-REPOSITORY-FIRST"
+path = "tree-sitter/tree-sitter-fp"
+
+[language_servers.fahr-lsp]
+name = "fahr-lsp"
+languages = ["Fahr", "fahr.config", "microFahr", "nanoFahr assembly", "Fahr prover"]

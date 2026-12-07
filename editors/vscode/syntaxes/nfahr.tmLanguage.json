@@ -1,0 +1,64 @@
+{
+ "$comment": "Written by tools/gen_textmate.py. Do not edit.",
+ "name": "nanoFahr assembly",
+ "scopeName": "source.nfahr",
+ "fileTypes": [
+  "nfahr"
+ ],
+ "patterns": [
+  {
+   "match": "[;#].*$",
+   "name": "comment.line.nfahr"
+  },
+  {
+   "begin": "\"",
+   "end": "\"|$",
+   "name": "string.quoted.double.nfahr",
+   "patterns": [
+    {
+     "match": "\\\\.",
+     "name": "constant.character.escape.nfahr"
+    }
+   ]
+  },
+  {
+   "match": "([A-Za-z_][\\w.]*)(:)",
+   "captures": {
+    "1": {
+     "name": "entity.name.label.nfahr"
+    },
+    "2": {
+     "name": "punctuation.separator.nfahr"
+    }
+   }
+  },
+  {
+   "match": "\\.[a-z]+\\b",
+   "name": "keyword.other.directive.nfahr"
+  },
+  {
+   "match": "(?<![\\w.])(?:bnz|jal|jmp|jr)(?![\\w.])",
+   "name": "keyword.control.nfahr"
+  },
+  {
+   "match": "(?<![\\w.])(?:store16|store32|store64|hostio|load16|load32|load64|sext16|sext32|store8|zext32|fsqrt|load8|mulhu|sext8|cadd|cmul|csub|divs|divu|fadd|fdiv|fmul|fsub|ftoi|ftos|halt|host|itof|rems|remu|stof|add|and|feq|fle|flt|ltu|mov|mul|shl|shr|slt|sra|sub|xor|eq|li|or)(?![\\w.])",
+   "name": "keyword.other.instruction.nfahr"
+  },
+  {
+   "match": "(?<![\\w.])r(?:1[0-5]|[0-9])(?![\\w.])",
+   "name": "variable.language.register.nfahr"
+  },
+  {
+   "match": "(?<![\\w.])-?(?:0x[0-9a-fA-F]+|\\d+)(?![\\w.])",
+   "name": "constant.numeric.nfahr"
+  },
+  {
+   "match": "[A-Za-z_][\\w.]*",
+   "name": "entity.name.label.nfahr"
+  },
+  {
+   "match": ",",
+   "name": "punctuation.separator.nfahr"
+  }
+ ]
+}

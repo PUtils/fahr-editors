@@ -1,0 +1,10 @@
+node_modules/
+target/
+*.dylib
+*.so
+*.wasm
+tree-sitter/*/build/
+tree-sitter/*/*.dSYM
+editors/zed/grammars/
+editors/zed/extension.wasm
+*.vsix

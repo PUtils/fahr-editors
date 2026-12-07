@@ -1,0 +1,47 @@
+<toolSet name="Fahr">
+  <tool name="frc check" description="frc check on the file open" showInMainMenu="false" showInEditor="true" showInProject="true" showInSearchPopup="true" disabled="false" useConsole="true" showConsoleOnStdOut="true" showConsoleOnStdErr="true" synchronizeAfterRun="true">
+    <exec>
+      <option name="COMMAND" value="frc" />
+      <option name="PARAMETERS" value="check --concise $FileName$" />
+      <option name="WORKING_DIRECTORY" value="$FileDir$" />
+    </exec>
+    <filter><option name="NAME" value="frc" /><option name="DESCRIPTION" value="frc's messages" /><option name="REGEXP" value="$FILE_PATH$:$LINE$:$COLUMN$: .*" /></filter>
+  </tool>
+  <tool name="frc build" description="frc build on the file open" showInMainMenu="false" showInEditor="true" showInProject="true" showInSearchPopup="true" disabled="false" useConsole="true" showConsoleOnStdOut="true" showConsoleOnStdErr="true" synchronizeAfterRun="true">
+    <exec>
+      <option name="COMMAND" value="frc" />
+      <option name="PARAMETERS" value="build --concise $FileName$" />
+      <option name="WORKING_DIRECTORY" value="$FileDir$" />
+    </exec>
+    <filter><option name="NAME" value="frc" /><option name="DESCRIPTION" value="frc's messages" /><option name="REGEXP" value="$FILE_PATH$:$LINE$:$COLUMN$: .*" /></filter>
+  </tool>
+  <tool name="frc prove" description="frc prove on the file open, with each function not proved at its line" showInMainMenu="false" showInEditor="true" showInProject="true" showInSearchPopup="true" disabled="false" useConsole="true" showConsoleOnStdOut="true" showConsoleOnStdErr="true" synchronizeAfterRun="true">
+    <exec>
+      <option name="COMMAND" value="fahr-lsp" />
+      <option name="PARAMETERS" value="prove $FileName$" />
+      <option name="WORKING_DIRECTORY" value="$FileDir$" />
+    </exec>
+    <filter><option name="NAME" value="frc" /><option name="DESCRIPTION" value="frc's messages" /><option name="REGEXP" value="$FILE_PATH$:$LINE$:$COLUMN$: .*" /></filter>
+  </tool>
+  <tool name="frc fix" description="frc fix --write on the file open" showInMainMenu="false" showInEditor="true" showInProject="true" showInSearchPopup="true" disabled="false" useConsole="true" showConsoleOnStdOut="true" showConsoleOnStdErr="true" synchronizeAfterRun="true">
+    <exec>
+      <option name="COMMAND" value="frc" />
+      <option name="PARAMETERS" value="fix $FileName$ --write" />
+      <option name="WORKING_DIRECTORY" value="$FileDir$" />
+    </exec>
+  </tool>
+  <tool name="frc hol" description="frc hol: the file as the HOL4 definition has it" showInMainMenu="false" showInEditor="true" showInProject="true" showInSearchPopup="true" disabled="false" useConsole="true" showConsoleOnStdOut="true" showConsoleOnStdErr="true" synchronizeAfterRun="false">
+    <exec>
+      <option name="COMMAND" value="frc" />
+      <option name="PARAMETERS" value="hol $FileName$" />
+      <option name="WORKING_DIRECTORY" value="$FileDir$" />
+    </exec>
+  </tool>
+  <tool name="HOL4 check" description="hol/check/check.py: HOL4 checks the build of the file open" showInMainMenu="false" showInEditor="true" showInProject="true" showInSearchPopup="true" disabled="false" useConsole="true" showConsoleOnStdOut="true" showConsoleOnStdErr="true" synchronizeAfterRun="false">
+    <exec>
+      <option name="COMMAND" value="python3" />
+      <option name="PARAMETERS" value="$FAHR_REPO$/hol/check/check.py $FilePath$" />
+      <option name="WORKING_DIRECTORY" value="$FileDir$" />
+    </exec>
+  </tool>
+</toolSet>

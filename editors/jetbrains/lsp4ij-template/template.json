@@ -1,0 +1,15 @@
+{
+  "id": "fahr-lsp",
+  "name": "Fahr (fahr-lsp)",
+  "programArgs": {
+    "default": "fahr-lsp --stdio",
+    "windows": "fahr-lsp.cmd --stdio"
+  },
+  "fileTypeMappings": [
+    { "fileType": { "name": "Fahr", "patterns": ["*.fahr", "*.ifahr"] }, "languageId": "fahr" },
+    { "fileType": { "name": "fahr.config", "patterns": ["fahr.config"] }, "languageId": "fahr-config" },
+    { "fileType": { "name": "microFahr", "patterns": ["*.mfahr"] }, "languageId": "mfahr" },
+    { "fileType": { "name": "nanoFahr assembly", "patterns": ["*.nfahr"] }, "languageId": "nfahr" },
+    { "fileType": { "name": "Fahr prover", "patterns": ["*.fp"] }, "languageId": "fp" }
+  ]
+}

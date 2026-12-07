@@ -1,0 +1,25 @@
+{
+  "grammars": [
+    {
+      "name": "fahr",
+      "camelcase": "Fahr",
+      "scope": "source.fahr",
+      "path": ".",
+      "file-types": [
+        "fahr",
+        "ifahr"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^fahr$",
+      "injections": "queries/injections.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Fahr grammar for tree-sitter, generated from docs/grammar.md",
+    "links": {
+      "repository": "https://example.invalid/fahr-editors"
+    }
+  }
+}

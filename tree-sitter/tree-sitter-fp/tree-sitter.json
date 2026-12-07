@@ -1,0 +1,19 @@
+{
+  "grammars": [
+    {
+      "name": "fp",
+      "camelcase": "FahrProver",
+      "scope": "source.fp",
+      "path": ".",
+      "file-types": ["fp"],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^fp$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "The Fahr prover's language, for tree-sitter",
+    "links": { "repository": "https://example.invalid/fahr-editors" }
+  }
+}
