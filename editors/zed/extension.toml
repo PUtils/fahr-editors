@@ -9,27 +9,27 @@ repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
 
 [grammars.fahr]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "COMMIT-THIS-REPOSITORY-FIRST"
+rev = "177d4a3fec315240afba71507416347e4f4277d9"
 path = "tree-sitter/tree-sitter-fahr"
 
 [grammars.fahr_config]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "COMMIT-THIS-REPOSITORY-FIRST"
+rev = "177d4a3fec315240afba71507416347e4f4277d9"
 path = "tree-sitter/tree-sitter-fahr_config"
 
 [grammars.mfahr]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "COMMIT-THIS-REPOSITORY-FIRST"
+rev = "177d4a3fec315240afba71507416347e4f4277d9"
 path = "tree-sitter/tree-sitter-mfahr"
 
 [grammars.nfahr]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "COMMIT-THIS-REPOSITORY-FIRST"
+rev = "177d4a3fec315240afba71507416347e4f4277d9"
 path = "tree-sitter/tree-sitter-nfahr"
 
 [grammars.fp]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "COMMIT-THIS-REPOSITORY-FIRST"
+rev = "177d4a3fec315240afba71507416347e4f4277d9"
 path = "tree-sitter/tree-sitter-fp"
 
 [language_servers.fahr-lsp]
