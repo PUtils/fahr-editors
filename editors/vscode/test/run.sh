@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs test/suite.js inside VS Code, in a fresh profile with no other extensions, with this folder as the extension under development.
-#   test/run.sh        VSCODE is VS Code's executable; FAHR the Fahr repository; FAHR_FRC, FAHR_MFC, FAHR_NFAS and FAHR_NFDBG the tools (the debugger is tested if FAHR_NFDBG is set)
+#   test/run.sh        VSCODE is VS Code's executable; FAHR the Fahr repository; FAHR_FRC, FAHR_MFC, FAHR_NFAS and FAHR_NFDBG the tools (the debugger is tested if FAHR_NFDBG is set, Run if FAHR_NFRUN is)
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)
 VSCODE=${VSCODE:-"/Applications/Visual Studio Code.app/Contents/MacOS/Code"}
@@ -19,6 +19,7 @@ const s = { "fahr.frc": process.env.FAHR_FRC || process.env.FAHR + "/frc/frc" };
 if (process.env.FAHR_MFC) s["fahr.mfc"] = process.env.FAHR_MFC;
 if (process.env.FAHR_NFAS) s["fahr.nfas"] = process.env.FAHR_NFAS;
 if (process.env.FAHR_NFDBG) s["fahr.nfdbg"] = process.env.FAHR_NFDBG;
+if (process.env.FAHR_NFRUN) s["fahr.nfrun"] = process.env.FAHR_NFRUN;
 s["security.workspace.trust.enabled"] = false;
 s["extensions.autoCheckUpdates"] = false;
 s["update.mode"] = "none";

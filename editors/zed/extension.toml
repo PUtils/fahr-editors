@@ -9,27 +9,27 @@ repository = "https://github.com/PUtils/fahr-editors.git"
 
 [grammars.fahr]
 repository = "https://github.com/PUtils/fahr-editors.git"
-rev = "734dd006854e11b287394f78174be2904f5727ba"
+rev = "2ddb68826656317f306ab6df815649d1705ccc61"
 path = "tree-sitter/tree-sitter-fahr"
 
 [grammars.fahr_config]
 repository = "https://github.com/PUtils/fahr-editors.git"
-rev = "734dd006854e11b287394f78174be2904f5727ba"
+rev = "2ddb68826656317f306ab6df815649d1705ccc61"
 path = "tree-sitter/tree-sitter-fahr_config"
 
 [grammars.mfahr]
 repository = "https://github.com/PUtils/fahr-editors.git"
-rev = "734dd006854e11b287394f78174be2904f5727ba"
+rev = "2ddb68826656317f306ab6df815649d1705ccc61"
 path = "tree-sitter/tree-sitter-mfahr"
 
 [grammars.nfahr]
 repository = "https://github.com/PUtils/fahr-editors.git"
-rev = "734dd006854e11b287394f78174be2904f5727ba"
+rev = "2ddb68826656317f306ab6df815649d1705ccc61"
 path = "tree-sitter/tree-sitter-nfahr"
 
 [grammars.fp]
 repository = "https://github.com/PUtils/fahr-editors.git"
-rev = "734dd006854e11b287394f78174be2904f5727ba"
+rev = "2ddb68826656317f306ab6df815649d1705ccc61"
 path = "tree-sitter/tree-sitter-fp"
 
 [language_servers.fahr-lsp]

@@ -169,7 +169,7 @@ function activate(context) {
         Object.assign(config, { type: 'fahr', request: 'launch', name: 'Debug the file open', program: doc.fileName, stopOnEntry: true });
       }
       if (!config.program) config.program = vscode.window.activeTextEditor ? vscode.window.activeTextEditor.document.fileName : '';
-      for (const k of ['nfdbg', 'nfas', 'frc']) if (!config[k] && config_(k)) config[k] = config_(k);
+      for (const k of ['nfdbg', 'nfrun', 'nfas', 'frc']) if (!config[k] && config_(k)) config[k] = config_(k);
       return config;
     },
   }));
@@ -179,6 +179,14 @@ function activate(context) {
       return new vscode.DebugAdapterExecutable(process.execPath, [dapPath(context)], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
     },
   }));
+  // Run: the same adapter with noDebug, as Ctrl+F5 does: built, run straight through, its output and exit value in the Debug Console.
+  command('fahr.run', async () => {
+    const doc = activeFile(['fahr', 'nfahr']);
+    if (!doc) return;
+    await doc.save();
+    return vscode.debug.startDebugging(vscode.workspace.getWorkspaceFolder(doc.uri),
+      { type: 'fahr', request: 'launch', name: `Run ${path.basename(doc.fileName)}`, program: doc.fileName }, { noDebug: true });
+  });
   command('fahr.debug', async () => {
     const doc = activeFile(['fahr', 'nfahr']);
     if (!doc) return;

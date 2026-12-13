@@ -17,6 +17,8 @@
   <extensions defaultExtensionNs="com.intellij">
     <applicationService serviceImplementation="fahr.FahrSettings"/>
     <applicationConfigurable parentId="language" id="fahr.settings" displayName="Fahr" instance="fahr.FahrConfigurable"/>
+    <configurationType implementation="fahr.FahrRunConfigurationType"/>
+    <runConfigurationProducer implementation="fahr.FahrRunConfigurationProducer"/>
     <textmate.bundleProvider implementation="fahr.FahrBundleProvider"/>
   </extensions>
 

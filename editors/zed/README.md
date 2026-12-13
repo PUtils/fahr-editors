@@ -26,6 +26,11 @@ Settings, in Zed's `settings.json`:
 
 `binary` is needed only if `fahr-lsp` is not on PATH.
 
+## Running
+
+The task **run** (`task: spawn`, or the ▶ at `main`) runs the file open with `fahr-dap --run`: a `.fahr` is built with `frc build` and run,
+a `.nfahr` is assembled and run on nanoFahr's `nfrun`. The output and the exit value are in the terminal.
+
 ## Debugging
 
 A scenario in `.zed/debug.json`, then **debugger: start**:

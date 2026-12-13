@@ -17,6 +17,13 @@ The plugin carries `fahr-lsp.js` and `fahr-dap.js`, and runs them with `node` fr
 [README](../../lsp/README.md) says: on PATH, or above the file. A change applies when the language server restarts (**Language Servers**
 tool window, or reopening the project).
 
+## Running
+
+**Run 'file'** on a `.fahr`, `.nfahr` or `.nfb`, from the editor's or the project tree's context menu, or a **Fahr** run configuration
+(**Run → Edit Configurations → + → Fahr**: the program and its arguments). A `.fahr` is built with `frc build` and run, a `.nfahr` is
+assembled and run on nanoFahr's `nfrun`; the output and the exit code are in the Run tool window. The **Debug Adapter Protocol**
+configuration's Run button runs it the same way, without the debugger.
+
 ## Debugging
 
 **Run → Edit Configurations → + → Debug Adapter Protocol**, server **Fahr (fahr-dap, over nfdbg)**, and the program as the file: a `.fahr`,

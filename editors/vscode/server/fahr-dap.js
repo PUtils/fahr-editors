@@ -10,8 +10,11 @@
 //   .nfahr   assembled first with `nfas -g`, so that breakpoints and steps follow its lines
 //   .fahr    compiled to assembly with `frc asm`, then assembled with `nfas -g`: Fahr programs are debugged in the assembly frc makes of them
 //
-// Where the tools are: the launch configuration's nfdbg, nfas and frc; else FAHR_NFDBG, FAHR_NFAS and FAHR_FRC; else on PATH; else in the
-// build/ folder of nanoFahr next to this repository, and frc/frc of Fahr.
+// Run, without the debugger: a launch with noDebug, or `fahr-dap --run FILE [ARGS...]` in a terminal. A .fahr is built with `frc build` and
+// the native program run; a .nfahr is assembled with nfas and run with nanoFahr's nfrun, as a .nfb is. The output, then the exit value.
+//
+// Where the tools are: the launch configuration's nfdbg, nfas, nfrun and frc; else FAHR_NFDBG, FAHR_NFAS, FAHR_NFRUN and FAHR_FRC; else on
+// PATH; else in the build/ folder of nanoFahr next to this repository, and frc/frc of Fahr.
 'use strict';
 const cp = require('child_process');
 const fs = require('fs');
@@ -81,6 +84,69 @@ async function prepare(args, say) {
   const r = await run(nfas, [asm, '-o', nfb, '-g'], path.dirname(asm));
   if (r.code !== 0) throw new Error(`nfas ${path.basename(asm)}:\n${(r.stderr || r.stdout || r.error || '').trim()}`);
   return { nfb, sidecar: fs.existsSync(nfb + '.nfdbg') ? nfb + '.nfdbg' : null, dir, base: path.dirname(asm) };
+}
+
+// ---------- Running, without the debugger ----------
+
+// The command that runs the program, building it first: a .fahr with `frc build`, to a native program; a .nfahr with nfas, then nfrun, as
+// a .nfb is. nfrun is given the two capabilities it has, 1 (write to stdout) and 2 (read from stdin).
+async function runPlan(args, say) {
+  const program = path.resolve(expand(args.program || ''));
+  if (!fs.existsSync(program)) throw new Error(`${program} does not exist`);
+  const ext = path.extname(program);
+  const extra = (args.args || []).map(String);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fahr-run-'));
+  if (ext === '.fahr' || ext === '.ifahr') {
+    const frc = tool('frc', args.frc);
+    if (!frc) throw new Error('frc was not found: set frc in the settings or the launch configuration, or FAHR_FRC');
+    const exe = path.join(dir, path.basename(program, ext));
+    say(`frc build ${path.basename(program)}\n`);
+    const r = await run(frc, ['build', path.basename(program), '-o', exe], path.dirname(program));
+    const told = (r.stderr + r.stdout).trim();
+    if (r.code !== 0 || !fs.existsSync(exe)) throw new Error(`frc build ${path.basename(program)}:\n${told || r.error || ''}`);
+    if (told) say(told + '\n');
+    return { cmd: exe, args: extra, cwd: path.dirname(program), dir, native: true };
+  }
+  const nfrun = tool('nfrun', args.nfrun);
+  if (!nfrun) throw new Error('nfrun was not found: set nfrun in the settings or the launch configuration, or FAHR_NFRUN (nanoFahr: make tools)');
+  let nfb = program;
+  if (ext === '.nfahr') {
+    const nfas = tool('nfas', args.nfas);
+    if (!nfas) throw new Error('nfas was not found: set nfas in the settings or the launch configuration, or FAHR_NFAS');
+    nfb = path.join(dir, path.basename(program, ext) + '.nfb');
+    const r = await run(nfas, [program, '-o', nfb], path.dirname(program));
+    if (r.code !== 0) throw new Error(`nfas ${path.basename(program)}:\n${(r.stderr || r.stdout || r.error || '').trim()}`);
+  } else if (ext !== '.nfb') {
+    throw new Error(`fahr-dap runs .fahr, .nfahr and .nfb programs, not ${ext || 'this file'}`);
+  }
+  return { cmd: nfrun, args: ['--allow', '1', '--allow', '2', nfb, ...extra], cwd: path.dirname(program), dir, native: false };
+}
+
+// What the exit status says. nfrun's is the halt value modulo 256, or 125 (refused), 126 (stopped: a trap, or out of fuel), 2 or 3.
+function ending(plan, code, signal) {
+  if (signal) return `stopped by ${signal}`;
+  if (plan.native) return `exited with ${code}`;
+  if (code === 125) return 'was refused by nfrun (exit 125)';
+  if (code === 126) return 'stopped without halting (exit 126)';
+  return `halted with ${code}${code > 0 ? ' (the halt value modulo 256)' : ''}`;
+}
+
+// `fahr-dap --run FILE [ARGS...]`: builds and runs it here, with this terminal's stdin, stdout and stderr; exits with its status.
+async function runHere(file, extra) {
+  const say = text => process.stderr.write(text);
+  let plan;
+  try {
+    plan = await runPlan({ program: file, args: extra }, say);
+  } catch (e) {
+    process.stderr.write(e.message + '\n');
+    process.exit(2);
+  }
+  const child = cp.spawn(plan.cmd, plan.args, { cwd: plan.cwd, stdio: 'inherit' });
+  child.on('exit', (code, signal) => {
+    fs.rmSync(plan.dir, { recursive: true, force: true });
+    process.stderr.write(`\n${path.basename(file)} ${ending(plan, code, signal)}\n`);
+    process.exit(code === null ? 1 : code);
+  });
 }
 
 // ---------- The sidecar: the line table and the functions ----------
@@ -286,6 +352,11 @@ async function evaluate(args) {
 
 async function launch(args) {
   session.args = args;
+  if (args.noDebug) {
+    // Run, not debug: built and run straight through once configured, its output in the console.
+    session.plan = await runPlan(args, say);
+    return;
+  }
   const nfdbg = tool('nfdbg', args.nfdbg);
   if (!nfdbg) throw new Error('nfdbg was not found: set nfdbg in the launch configuration, or FAHR_NFDBG (nanoFahr: make -C debug cli)');
   session.prepared = await prepare(args, say);
@@ -295,6 +366,21 @@ async function launch(args) {
   if (banner.error) throw new Error(banner.error);
   session.engine.exited.then(() => event('terminated', {}));
   say(`nfdbg: ${path.basename(session.prepared.nfb)}${banner.has_debug ? ', with its line table' : ', at the instruction level (no line table)'}\n`);
+}
+
+function runInSession() {
+  const plan = session.plan;
+  const child = cp.spawn(plan.cmd, plan.args, { cwd: plan.cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+  session.child = child;
+  child.stdout.on('data', d => say(d.toString(), 'stdout'));
+  child.stderr.on('data', d => say(d.toString(), 'stderr'));
+  child.on('error', e => { say(`fahr-dap: ${e.message}\n`, 'stderr'); event('terminated', {}); });
+  child.on('close', (code, signal) => {
+    session.child = null;
+    say(`\n${path.basename(session.args.program)} ${ending(plan, code, signal)}\n`, 'console');
+    event('exited', { exitCode: code === null ? 1 : code });
+    event('terminated', {});
+  });
 }
 
 async function handle(msg) {
@@ -315,9 +401,11 @@ async function handle(msg) {
         event('initialized', {});
         break;
       case 'setBreakpoints':
-        reply(await setBreakpoints(a));
+        if (session.plan) reply({ breakpoints: (a.breakpoints || []).map(() => ({ verified: false, message: 'running without debugging' })) });
+        else reply(await setBreakpoints(a));
         break;
       case 'setInstructionBreakpoints': {
+        if (session.plan) { reply({ breakpoints: [] }); break; }
         for (const i of session.breaks.get('<instructions>') || []) await session.engine.send(`unbreak ${i}`);
         const instrs = (a.breakpoints || []).map(b => parseInt(b.instructionReference, 10) + (b.offset || 0));
         for (const i of instrs) await session.engine.send(`break ${i}`);
@@ -330,6 +418,7 @@ async function handle(msg) {
         break;
       case 'configurationDone':
         reply();
+        if (session.plan) { runInSession(); break; }
         if (session.args.stopOnEntry === false) await moveBy('continue', 'continue');
         else stopped(await session.engine.send('state'), 'entry');
         break;
@@ -384,6 +473,8 @@ async function handle(msg) {
       case 'disconnect':
         reply();
         if (session.engine) session.engine.quit();
+        if (session.child) session.child.kill();
+        if (session.plan) fs.rmSync(session.plan.dir, { recursive: true, force: true });
         if (session.prepared && session.prepared.dir) fs.rmSync(session.prepared.dir, { recursive: true, force: true });
         if (msg.command === 'disconnect') setTimeout(() => process.exit(0), 100);
         else event('terminated', {});
@@ -418,5 +509,9 @@ function serve() {
   process.stdin.on('end', () => { if (session.engine) session.engine.quit(); process.exit(0); });
 }
 
-if (require.main === module) serve();
-module.exports = { readSidecar, instructionsFor, prepare };
+if (require.main === module) {
+  const i = process.argv.indexOf('--run');
+  if (i >= 0 && process.argv[i + 1]) runHere(process.argv[i + 1], process.argv.slice(i + 2));
+  else serve();
+}
+module.exports = { readSidecar, instructionsFor, prepare, runPlan };

@@ -1,5 +1,16 @@
 [
   {
+    "label": "run $ZED_FILENAME",
+    "command": "fahr-dap",
+    "args": [
+      "--run",
+      "$ZED_FILE"
+    ],
+    "tags": [
+      "fahr-run"
+    ]
+  },
+  {
     "label": "frc check $ZED_FILENAME",
     "command": "frc",
     "args": [

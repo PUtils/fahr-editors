@@ -1,0 +1,13 @@
+[
+  {
+    "label": "run $ZED_FILENAME",
+    "command": "fahr-dap",
+    "args": [
+      "--run",
+      "$ZED_FILE"
+    ],
+    "tags": [
+      "fahr-run"
+    ]
+  }
+]

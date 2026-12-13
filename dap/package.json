@@ -6,5 +6,5 @@
   "bin": { "fahr-dap": "fahr-dap.js" },
   "files": ["fahr-dap.js"],
   "engines": { "node": ">=18" },
-  "scripts": { "test": "node test.js && node test_fahr.js" }
+  "scripts": { "test": "node test.js && node test_fahr.js && node test_run.js" }
 }

@@ -27,8 +27,10 @@ LANGS = [
     {"id": "fp", "grammar": "fp", "tm": "fp", "name": "Fahr prover", "suffixes": ["fp"], "comment": "//"},
 ]
 
-# Tasks for Zed: what frc does to the file open. Problems from them are in the terminal; the diagnostics in the editor come from fahr-lsp.
+# Tasks for Zed: running the file open (fahr-dap --run: frc build and the program, or nfas and nfrun), and what frc does to it. Problems from them are in the terminal; the diagnostics in the editor come from fahr-lsp.
+ZED_RUN = {"label": "run $ZED_FILENAME", "command": "fahr-dap", "args": ["--run", "$ZED_FILE"], "tags": ["fahr-run"]}
 ZED_TASKS = [
+    ZED_RUN,
     {"label": "frc check $ZED_FILENAME", "command": "frc", "args": ["check", "$ZED_FILENAME"]},
     {"label": "frc build $ZED_FILENAME", "command": "frc", "args": ["build", "$ZED_FILENAME"]},
     {"label": "frc prove $ZED_FILENAME", "command": "fahr-lsp", "args": ["prove", "$ZED_FILENAME"]},
@@ -120,7 +122,13 @@ def zed():
         ]
         open(os.path.join(ld, "config.toml"), "w").write("\n".join(cfg) + "\n")
         if lang["id"] == "fahr":
+            # The run button in the gutter, at main: Zed offers the tasks tagged fahr-run there.
+            open(os.path.join(ld, "runnables.scm"), "w").write(
+                ';; Written by tools/sync_editors.py. A ▶ at main runs the program, with the task tagged fahr-run.\n'
+                '(\n  (function (header (identifier) @run (#eq? @run "main")))\n  (#set! tag fahr-run)\n)\n')
             json.dump(ZED_TASKS, open(os.path.join(ld, "tasks.json"), "w"), indent=2)
+        elif lang["id"] == "nfahr":
+            json.dump([ZED_RUN], open(os.path.join(ld, "tasks.json"), "w"), indent=2)
     return rev
 
 

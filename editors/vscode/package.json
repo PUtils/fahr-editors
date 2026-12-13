@@ -150,6 +150,11 @@
           "type": "string",
           "default": "",
           "description": "nanoFahr's debugger nfdbg, for debugging. Empty: nfdbg on PATH, or nanoFahr/build/nfdbg next to the Fahr repository."
+        },
+        "fahr.nfrun": {
+          "type": "string",
+          "default": "",
+          "description": "nanoFahr's runner nfrun, for Fahr: Run on .nfahr and .nfb files. Empty: nfrun on PATH, or nanoFahr/build/nfrun next to the Fahr repository."
         }
       }
     },
@@ -194,6 +199,12 @@
         "title": "Debug this program, forwards and back",
         "category": "Fahr",
         "icon": "$(debug-alt)"
+      },
+      {
+        "command": "fahr.run",
+        "title": "Run this program",
+        "category": "Fahr",
+        "icon": "$(play)"
       }
     ],
     "menus": {
@@ -229,9 +240,18 @@
         {
           "command": "fahr.debug",
           "when": "editorLangId == fahr || editorLangId == nfahr"
+        },
+        {
+          "command": "fahr.run",
+          "when": "editorLangId == fahr || editorLangId == nfahr"
         }
       ],
       "editor/title/run": [
+        {
+          "command": "fahr.run",
+          "when": "editorLangId == fahr || editorLangId == nfahr",
+          "group": "navigation@0"
+        },
         {
           "command": "fahr.build",
           "when": "editorLangId == fahr",
@@ -329,6 +349,17 @@
               "frc": {
                 "type": "string",
                 "description": "frc. Empty: the setting fahr.frc, then PATH."
+              },
+              "nfrun": {
+                "type": "string",
+                "description": "nfrun, for running without debugging. Empty: the setting fahr.nfrun, then PATH."
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The program's arguments, when it runs without debugging."
               }
             }
           }

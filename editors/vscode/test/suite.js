@@ -141,6 +141,22 @@ async function run() {
     tracker.dispose();
   }
 
+  // Run, without the debugger: Fahr: Run on a program that prints, its output and its exit value in the Debug Console.
+  if (process.env.FAHR_NFRUN) {
+    const prog = path.join(dir, 'hello.nfahr');
+    fs.writeFileSync(prog, '.mem 64\n.io 64\n.data\nmsg:    .ascii "Hello from nanoFahr\\n"\nend:\n.code\n        li r1, msg\n        li r2, end\n        li r3, 0\n        li r4, 0\n        li r5, 0\n        hostio 1\n        li r0, 7\n        halt r0\n');
+    const seen = [];
+    const tracker = vscode.debug.registerDebugAdapterTrackerFactory('fahr', { createDebugAdapterTracker: () => ({ onDidSendMessage: m => seen.push(m) }) });
+    await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(prog));
+    await vscode.commands.executeCommand('fahr.run');
+    await waitFor('the run to end', () => seen.some(m => m.type === 'event' && m.event === 'exited'));
+    const out = seen.filter(m => m.type === 'event' && m.event === 'output').map(m => m.body.output).join('');
+    ok(out.includes('Hello from nanoFahr'), `Fahr: Run shows the program's output: ${JSON.stringify(out)}`);
+    ok(/hello\.nfahr halted with 7/.test(out), `and its exit value: ${JSON.stringify(out)}`);
+    ok(!seen.some(m => m.type === 'event' && m.event === 'stopped'), 'it does not stop in the debugger');
+    tracker.dispose();
+  }
+
   console.log(`vscode: ${passed} checks passed`);
 }
 

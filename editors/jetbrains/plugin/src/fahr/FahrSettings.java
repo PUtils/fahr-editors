@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-/** Where frc, mfc, nfas and nfdbg are. Empty: fahr-lsp and fahr-dap look for them themselves (PATH, and the repositories). */
+/** Where frc, mfc, nfas, nfdbg and nfrun are. Empty: fahr-lsp and fahr-dap look for them themselves (PATH, and the repositories). */
 @State(name = "FahrSettings", storages = @Storage("fahr.xml"))
 public final class FahrSettings implements PersistentStateComponent<FahrSettings.Paths> {
     public static final class Paths {
@@ -16,6 +16,7 @@ public final class FahrSettings implements PersistentStateComponent<FahrSettings
         public String mfc = "";
         public String nfas = "";
         public String nfdbg = "";
+        public String nfrun = "";
     }
 
     private Paths paths = new Paths();
@@ -38,12 +39,13 @@ public final class FahrSettings implements PersistentStateComponent<FahrSettings
         paths = state;
     }
 
-    /** As FAHR_FRC, FAHR_MFC, FAHR_NFAS and FAHR_NFDBG, for the servers' environment. */
+    /** As FAHR_FRC, FAHR_MFC, FAHR_NFAS, FAHR_NFDBG and FAHR_NFRUN, for the servers' environment. */
     public void putEnvironment(Map<String, String> env) {
         put(env, "FAHR_FRC", paths.frc);
         put(env, "FAHR_MFC", paths.mfc);
         put(env, "FAHR_NFAS", paths.nfas);
         put(env, "FAHR_NFDBG", paths.nfdbg);
+        put(env, "FAHR_NFRUN", paths.nfrun);
     }
 
     private static void put(Map<String, String> env, String key, String value) {

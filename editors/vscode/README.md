@@ -5,6 +5,9 @@ the prover's language; `fahr-lsp`'s diagnostics, quick fixes, hover and go to de
 **frc prove**, **frc hol**, **frc asm**, **frc fix** and **Check the build in HOL4**. Build and prove are also on the editor's run button. Their
 problems go to the Problems pane; with no folder open, where VS Code runs no task, their output goes to the **Fahr** output channel.
 
+**Running:** **Fahr: Run this program**, first on the editor's run button, or `Ctrl+F5`: a `.fahr` is built with `frc build` and run, a
+`.nfahr` is assembled and run on nanoFahr's `nfrun`. Its output and exit value are in the Debug Console. `fahr.nfrun` says where `nfrun` is.
+
 **Debugging:** `.fahr`, `.nfahr` and `.nfb` programs, in nanoFahr's `nfdbg` through [fahr-dap](../../dap/README.md): breakpoints, steps, and
 **Step Back** and **Reverse Continue**, also from the end of the program. **Fahr: Debug this program** is on the run button, and `F5` with no
 `launch.json` debugs the file open. The debug console takes `nfdbg`'s commands, as `seek 120`. `fahr.nfdbg` says where `nfdbg` is.

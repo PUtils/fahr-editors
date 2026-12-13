@@ -10,7 +10,7 @@ import javax.swing.JPanel;
 
 /** Settings → Languages & Frameworks → Fahr: the tools' paths. */
 public final class FahrConfigurable implements Configurable {
-    private TextFieldWithBrowseButton frc, mfc, nfas, nfdbg;
+    private TextFieldWithBrowseButton frc, mfc, nfas, nfdbg, nfrun;
 
     @Override
     public String getDisplayName() {
@@ -29,11 +29,13 @@ public final class FahrConfigurable implements Configurable {
         mfc = field();
         nfas = field();
         nfdbg = field();
+        nfrun = field();
         JPanel panel = FormBuilder.createFormBuilder()
                 .addLabeledComponent("frc (Fahr/frc/frc):", frc)
                 .addLabeledComponent("mfc (microFahr/build/mfc):", mfc)
                 .addLabeledComponent("nfas (nanoFahr/build/nfas):", nfas)
                 .addLabeledComponent("nfdbg (nanoFahr/build/nfdbg), for debugging:", nfdbg)
+                .addLabeledComponent("nfrun (nanoFahr/build/nfrun), for running .nfahr and .nfb:", nfrun)
                 .addComponentToRightColumn(new javax.swing.JLabel("Empty: on PATH, or found from the file's folder. Changes apply when the language server restarts."))
                 .addComponentFillVertically(new JPanel(), 0)
                 .getPanel();
@@ -44,7 +46,7 @@ public final class FahrConfigurable implements Configurable {
     @Override
     public boolean isModified() {
         FahrSettings.Paths p = FahrSettings.get().paths();
-        return !frc.getText().equals(p.frc) || !mfc.getText().equals(p.mfc) || !nfas.getText().equals(p.nfas) || !nfdbg.getText().equals(p.nfdbg);
+        return !frc.getText().equals(p.frc) || !mfc.getText().equals(p.mfc) || !nfas.getText().equals(p.nfas) || !nfdbg.getText().equals(p.nfdbg) || !nfrun.getText().equals(p.nfrun);
     }
 
     @Override
@@ -54,6 +56,7 @@ public final class FahrConfigurable implements Configurable {
         p.mfc = mfc.getText();
         p.nfas = nfas.getText();
         p.nfdbg = nfdbg.getText();
+        p.nfrun = nfrun.getText();
     }
 
     @Override
@@ -63,5 +66,6 @@ public final class FahrConfigurable implements Configurable {
         mfc.setText(p.mfc);
         nfas.setText(p.nfas);
         nfdbg.setText(p.nfdbg);
+        nfrun.setText(p.nfrun);
     }
 }
