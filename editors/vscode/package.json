@@ -12,7 +12,10 @@
     "Programming Languages"
   ],
   "main": "./extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onDebugResolve:fahr",
+    "onDebugDynamicConfigurations:fahr"
+  ],
   "contributes": {
     "languages": [
       {
@@ -142,6 +145,11 @@
           "type": "string",
           "default": "",
           "description": "The nanoFahr repository, for hover. Empty: next to the Fahr repository."
+        },
+        "fahr.nfdbg": {
+          "type": "string",
+          "default": "",
+          "description": "nanoFahr's debugger nfdbg, for debugging. Empty: nfdbg on PATH, or nanoFahr/build/nfdbg next to the Fahr repository."
         }
       }
     },
@@ -180,6 +188,12 @@
         "command": "fahr.fix",
         "title": "frc fix: apply the fix for the first error",
         "category": "Fahr"
+      },
+      {
+        "command": "fahr.debug",
+        "title": "Debug this program, forwards and back",
+        "category": "Fahr",
+        "icon": "$(debug-alt)"
       }
     ],
     "menus": {
@@ -211,6 +225,10 @@
         {
           "command": "fahr.fix",
           "when": "editorLangId == fahr || editorLangId == fahr-config"
+        },
+        {
+          "command": "fahr.debug",
+          "when": "editorLangId == fahr || editorLangId == nfahr"
         }
       ],
       "editor/title/run": [
@@ -223,6 +241,11 @@
           "command": "fahr.prove",
           "when": "editorLangId == fahr",
           "group": "navigation@2"
+        },
+        {
+          "command": "fahr.debug",
+          "when": "editorLangId == fahr || editorLangId == nfahr",
+          "group": "navigation@3"
         }
       ]
     },
@@ -243,6 +266,95 @@
           "severity": 4,
           "message": 5
         }
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "fahr",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "What frc is asked to do: frc build, frc check, frc prove or the HOL4 check"
+          }
+        }
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "fahr"
+      },
+      {
+        "language": "nfahr"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "fahr",
+        "label": "Fahr (nfdbg)",
+        "languages": [
+          "fahr",
+          "nfahr"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The program: a .nfb, a .nfahr (assembled with nfas -g) or a .fahr (frc asm, then nfas -g).",
+                "default": "${file}"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Stop at the first instruction.",
+                "default": true
+              },
+              "sidecar": {
+                "type": "string",
+                "description": "For a .nfb: its .nfdbg line table, if it is not next to it."
+              },
+              "nfdbg": {
+                "type": "string",
+                "description": "nfdbg. Empty: the setting fahr.nfdbg, then PATH."
+              },
+              "nfas": {
+                "type": "string",
+                "description": "nfas. Empty: the setting fahr.nfas, then PATH."
+              },
+              "frc": {
+                "type": "string",
+                "description": "frc. Empty: the setting fahr.frc, then PATH."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "fahr",
+            "request": "launch",
+            "name": "Debug the file open",
+            "program": "${file}",
+            "stopOnEntry": true
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Fahr: debug a program",
+            "description": "Debug a .fahr, .nfahr or .nfb program in nfdbg, forwards and back",
+            "body": {
+              "type": "fahr",
+              "request": "launch",
+              "name": "Debug ${1:program}",
+              "program": "^\"\\${file}\"",
+              "stopOnEntry": true
+            }
+          }
+        ]
       }
     ]
   },

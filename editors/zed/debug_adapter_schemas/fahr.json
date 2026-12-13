@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": ["request", "program"],
+  "properties": {
+    "request": { "type": "string", "enum": ["launch"], "description": "fahr-dap launches the program in nfdbg" },
+    "program": { "type": "string", "description": "The program: a .nfb, a .nfahr (assembled with nfas -g) or a .fahr (frc asm, then nfas -g)" },
+    "stopOnEntry": { "type": "boolean", "default": true, "description": "Stop at the first instruction" },
+    "sidecar": { "type": "string", "description": "For a .nfb: its .nfdbg line table, if it is not next to it" },
+    "nfdbg": { "type": "string", "description": "nfdbg; empty: FAHR_NFDBG, then PATH" },
+    "nfas": { "type": "string", "description": "nfas; empty: FAHR_NFAS, then PATH" },
+    "frc": { "type": "string", "description": "frc; empty: FAHR_FRC, then PATH" }
+  }
+}

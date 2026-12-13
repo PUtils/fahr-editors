@@ -108,10 +108,10 @@ function repo(name, fileDir) {
 
 // ---------- Running a tool ----------
 
-function run(cmd, args, cwd, timeoutMs) {
+function run(cmd, args, cwd, timeoutMs, extraEnv) {
   return new Promise(resolve => {
     // A fahr.config can ask frc to write a log of what it says; FRC_LOG=no keeps the editor's runs out of it, as frc fix does.
-    const env = { ...process.env, FRC_LOG: 'no' };
+    const env = { ...process.env, FRC_LOG: 'no', ...(extraEnv || {}) };
     if (settings.holdir) env.HOLDIR = expand(settings.holdir);
     cp.execFile(cmd, args, { cwd, env, timeout: timeoutMs || 60000, maxBuffer: 16 << 20 }, (err, stdout, stderr) => {
       resolve({ code: err ? (typeof err.code === 'number' ? err.code : -1) : 0, stdout: String(stdout), stderr: String(stderr), error: err && typeof err.code !== 'number' ? err.message : null });
@@ -155,11 +155,20 @@ function longReports(text) {
   return out;
 }
 
+// frc check --json: each error and warning as a JSON object on a line, with where it starts and ends, its code, the reason, what to do, and
+// frc fix's change or choices as edits. Where frc does not take --json, the short and long forms are read instead.
 async function frcDiagnostics(file) {
   const frc = tool('frc', path.dirname(file));
   if (!frc) return { error: 'frc was not found: set fahr.frc, or put frc on PATH' };
   const dir = path.dirname(file);
   const name = path.basename(file);
+  const json = await run(frc, ['check', '--json', name], dir);
+  if (json.error) return { error: `frc: ${json.error}` };
+  const objects = [];
+  for (const line of (json.stdout + json.stderr).split('\n')) {
+    try { const o = JSON.parse(line); if (o && typeof o.line === 'number') objects.push(o); } catch { /* not a report */ }
+  }
+  if (objects.length || json.code === 0) return { diags: objects.map(o => fromJson(o, dir, frc)) };
   const [short, long] = await Promise.all([run(frc, ['check', '--concise', name], dir), run(frc, ['check', name], dir)]);
   if (short.error) return { error: `frc: ${short.error}` };
   const reports = longReports(long.stdout + long.stderr);
@@ -178,6 +187,31 @@ async function frcDiagnostics(file) {
     });
   }
   return { diags };
+}
+
+function fromJson(o, dir, frc) {
+  const lines = [o.message];
+  const reason = [o.reason, o.because].filter(Boolean).join(' ');
+  if (reason) lines.push('', 'The reason is, that ' + reason);
+  const can = [];
+  if (o.fix) can.push('frc fix changes it: the quick fix here');
+  if (o.choices && o.choices.length) can.push(`frc fix has ${o.choices.length} choices for it: the quick fixes here`);
+  for (const d of o.do || []) can.push(d);
+  for (const n of o.notes || []) can.push(typeof n === 'string' ? n : JSON.stringify(n));
+  if (o.code) can.push(`More about it: frc explain ${o.code}`);
+  if (can.length) lines.push('', 'What you can do:', ...can.map(c => '* ' + c));
+  let href;
+  const see = (o.see || [])[0];
+  if (see) {
+    try { href = pathToUri(path.join(path.dirname(fs.realpathSync(frc)), '..', see.path.replace(/#.*/, ''))) + (see.path.includes('#') ? '#' + see.path.split('#')[1] : ''); } catch { /* no page */ }
+  }
+  const edits = [];
+  if (o.fix) edits.push({ title: `frc fix: ${o.message}`, preferred: true, edits: o.fix.edits });
+  for (const c of o.choices || []) edits.push({ title: `frc fix, ${c.label}`, preferred: false, edits: c.edits });
+  return {
+    file: path.resolve(dir, o.file), line: o.line - 1, col: o.column - 1, endLine: (o.end_line || o.line) - 1, endCol: o.end_column || o.column,
+    severity: o.severity === 'error' ? 1 : 2, message: lines.join('\n'), source: 'frc', short: o.message, code: o.code, href, fixes: edits,
+  };
 }
 
 async function mfcDiagnostics(file) {
@@ -227,25 +261,38 @@ function diagnose(file) {
 }
 
 // ---------- frc fix, without writing the file ----------
-// frc fix takes the first error, asks reports.txt for its action, and has fix.awk make the change. These are frc's own files; the change is read
-// from fix.awk's output instead of being written into the file, so that the editor applies it as an edit the user can undo.
+// frc fix takes the first error and asks reports.txt what can be done about it: a fix, which keeps what the program means, or choices, of which
+// the programmer picks one. fix.awk makes each change. These are frc's own files; the change is read from fix.awk's output instead of being
+// written into the file, so that the editor applies it as an edit the user can undo. frc fix itself also checks the changed file again, which
+// means writing it; here the changes are offered unchecked, and the diagnostics on the next save say whether the error went.
+
+const US = '\x1f';
 
 async function frcFix(file) {
   const frc = tool('frc', path.dirname(file));
-  if (!frc) return null;
+  if (!frc) return [];
   let dir;
-  try { dir = path.dirname(fs.realpathSync(frc)); } catch { return null; }
-  const files = ['token.awk', 'report.awk', 'fix.awk', 'reports.txt'].map(f => path.join(dir, f));
-  if (!files.every(f => fs.existsSync(f))) return null;
+  try { dir = path.dirname(fs.realpathSync(frc)); } catch { return []; }
+  const [token, fixes, report, fixAwk, table] = ['token.awk', 'fixes.awk', 'report.awk', 'fix.awk', 'reports.txt'].map(f => path.join(dir, f));
+  if (![token, fixes, report, fixAwk, table].every(f => fs.existsSync(f))) return [];
   const cwd = path.dirname(file);
-  const check = await run(frc, ['check', '--concise', path.basename(file)], cwd);
-  const first = await pipe('awk', ['-f', files[0], '-f', files[1], '-v', 'form=fix', '-v', `table=${files[3]}`], check.stdout + check.stderr, cwd);
-  const [action, where, row, col, text] = first.trim().split('\t');
-  if (!action || !where) return null;
+  const check = await run(frc, ['check', '--concise', path.basename(file)], cwd, 0, { FRC_WIDE: '1' });
+  const first = await pipe('awk', ['-f', token, '-f', fixes, '-f', report, '-v', 'form=fix', '-v', `table=${table}`,
+    '-v', `grammar=${path.join(dir, '..', 'docs', 'grammar.md')}`], check.stdout + check.stderr, cwd);
+  const lines = first.split('\n').filter(Boolean).map(l => l.split(US));
+  if (!lines.length || lines[0].length < 6) return [];
+  const [where, row, col, text, erow, ecol] = lines[0];
   const target = path.resolve(cwd, where);
-  const fixed = await run('awk', ['-f', files[0], '-f', files[2], '-v', `action=${action}`, '-v', `row=${row}`, '-v', `col=${col}`, '-v', `text=${text}`, target], cwd);
-  if (fixed.code !== 0) return null;
-  return { file: target, text: fixed.stdout, title: `frc fix: ${text}` };
+  const out = [];
+  for (const l of lines.slice(1)) {
+    if (l[0] !== 'fix' && l[0] !== 'choose') continue;
+    const [what, action, arg, label] = l;
+    const fixed = await run('awk', ['-f', token, '-f', fixes, '-f', fixAwk, '-v', `action=${action}`, '-v', `arg=${arg || ''}`, '-v', `row=${row}`,
+      '-v', `col=${col}`, '-v', `erow=${erow}`, '-v', `ecol=${ecol}`, '-v', `text=${text}`, target], cwd);
+    if (fixed.code !== 0 || !fixed.stdout) continue;
+    out.push({ file: target, text: fixed.stdout, preferred: what === 'fix', title: what === 'fix' ? `frc fix: ${text}` : `frc fix, ${label}` });
+  }
+  return out;
 }
 
 function pipe(cmd, args, input, cwd) {
@@ -453,7 +500,20 @@ const lastDiags = new Map(); // uri -> diagnostics, for code actions
 const running = new Map(); // file -> a promise, so that one file is checked once at a time
 let workspaceRoots = [];
 
+// FAHR_LSP_TRACE=FILE, or the setting trace, appends a line to FILE for each message: what the editor asked, and how many diagnostics went
+// to which file.
+let TRACE = process.env.FAHR_LSP_TRACE;
+function trace(dir, msg) {
+  if (!TRACE) return;
+  let what = msg.method || `reply ${msg.id}`;
+  if (msg.method === 'textDocument/publishDiagnostics') what += ` ${msg.params.uri} ${msg.params.diagnostics.length}`;
+  else if (msg.params && msg.params.textDocument) what += ` ${msg.params.textDocument.uri}`;
+  else if (Array.isArray(msg.result)) what += ` ${msg.result.length} items`;
+  try { fs.appendFileSync(TRACE, `${new Date().toISOString()} ${dir} ${what}\n`); } catch { /* no trace */ }
+}
+
 function send(msg) {
+  trace('<-', msg);
   const body = Buffer.from(JSON.stringify({ jsonrpc: '2.0', ...msg }), 'utf8');
   process.stdout.write(`Content-Length: ${body.length}\r\n\r\n`);
   process.stdout.write(body);
@@ -472,6 +532,13 @@ function toRange(d, text) {
   const lines = text.split('\n');
   const line = Math.min(d.line, Math.max(0, lines.length - 1));
   const len = (lines[line] || '').length;
+  if (d.endLine !== undefined) {
+    const endLine = Math.min(Math.max(d.endLine, line), Math.max(0, lines.length - 1));
+    const start = Math.min(d.col, len);
+    let end = Math.min(d.endCol, (lines[endLine] || '').length);
+    if (endLine === line && end <= start) end = Math.min(start + 1, Math.max(len, start + 1));
+    return { start: { line, character: start }, end: { line: endLine, character: end } };
+  }
   if (d.width < 0) return { start: { line, character: 0 }, end: { line, character: len } };
   const start = Math.min(d.col, len);
   let end = d.width > 0 ? start + d.width : start;
@@ -498,10 +565,11 @@ async function check(uri) {
     for (const d of result.diags) {
       const u = pathToUri(d.file);
       if (!byUri.has(u)) byUri.set(u, []);
-      byUri.get(u).push({
-        range: toRange(d, textOf(u)), severity: d.severity, source: d.source, message: d.message,
-        data: d.short ? { short: d.short } : undefined,
-      });
+      const diag = { range: toRange(d, textOf(u)), severity: d.severity, source: d.source, message: d.message };
+      if (d.code) diag.code = d.code;
+      if (d.href) diag.codeDescription = { href: d.href };
+      if (d.short || d.fixes) diag.data = { short: d.short, fixes: d.fixes };
+      byUri.get(u).push(diag);
     }
     for (const u of published.get(uri) || []) if (!byUri.has(u)) byUri.set(u, []);
     for (const [u, diagnostics] of byUri) {
@@ -544,11 +612,13 @@ function candidates(uri) {
 }
 
 async function handle(msg) {
+  trace('->', msg);
   const { id, method, params } = msg;
   const reply = result => send({ id, result });
   switch (method) {
     case 'initialize':
       settings = { ...(params.initializationOptions || {}) };
+      if (settings.trace) TRACE = expand(settings.trace);
       workspaceRoots = (params.workspaceFolders || []).map(f => uriToPath(f.uri)).concat(params.rootUri ? [uriToPath(params.rootUri)] : []);
       return reply({
         capabilities: {
@@ -619,12 +689,30 @@ async function handle(msg) {
       const file = uriToPath(uri);
       const diags = (params.context.diagnostics || []).filter(d => d.source === 'frc' && d.severity === 1);
       if (!diags.length || !['fahr', 'config'].includes(kind(file))) return reply([]);
-      const fix = await frcFix(file);
-      if (!fix) return reply([]);
-      const target = pathToUri(fix.file);
-      const edit = lineEdit(textOf(target), fix.text);
-      if (!edit) return reply([]);
-      return reply([{ title: fix.title, kind: 'quickfix', isPreferred: true, diagnostics: diags, edit: { changes: { [target]: [edit] } } }]);
+      const actions = [];
+      // From frc check --json: each error carries its fix and choices as edits, by line. An editor that does not send a diagnostic's data
+      // back has it found again among those last published.
+      const own = lastDiags.get(uri) || [];
+      const same = (a, b) => a.message === b.message && a.range.start.line === b.range.start.line && a.range.start.character === b.range.start.character;
+      for (const sent of diags) {
+        const d = sent.data ? sent : (own.find(o => same(o, sent)) || sent);
+        for (const f of (d.data && d.data.fixes) || []) {
+          const edits = f.edits.map(e => ({
+            range: { start: { line: e.line - 1, character: 0 }, end: { line: e.line - 1 + e.remove, character: 0 } },
+            newText: e.insert.map(l => l + '\n').join(''),
+          }));
+          actions.push({ title: f.title, kind: 'quickfix', isPreferred: f.preferred, diagnostics: [sent], edit: { changes: { [uri]: edits } } });
+        }
+      }
+      // An frc without --json: frc fix's own files, for the first error.
+      if (!actions.length && !own.some(d => d.data && d.data.fixes)) {
+        for (const fix of await frcFix(file)) {
+          const target = pathToUri(fix.file);
+          const edit = lineEdit(textOf(target), fix.text);
+          if (edit) actions.push({ title: fix.title, kind: 'quickfix', isPreferred: fix.preferred, diagnostics: diags, edit: { changes: { [target]: [edit] } } });
+        }
+      }
+      return reply(actions);
     }
     default:
       if (id !== undefined) send({ id, error: { code: -32601, message: `fahr-lsp does not handle ${method}` } });

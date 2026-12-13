@@ -1,0 +1,8 @@
+{
+  "name": "fahr-tree-sitter-cli",
+  "private": true,
+  "description": "The tree-sitter CLI the grammars are generated and checked with",
+  "devDependencies": {
+    "tree-sitter-cli": "0.25.10"
+  }
+}

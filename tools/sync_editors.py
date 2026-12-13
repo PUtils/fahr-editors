@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lays out each editor's package from the shared grammars, queries and language server:
 
-  editors/vscode/syntaxes, server         the TextMate grammars and fahr-lsp.js
+  editors/vscode/syntaxes, server         the TextMate grammars, fahr-lsp.js and fahr-dap.js
   editors/zed/languages, extension.toml   the tree-sitter queries, each language's settings and tasks, and the grammars at this repository's HEAD
   editors/sublime/Fahr                    the TextMate grammars as .tmLanguage, and the comment settings
   editors/helix/runtime/queries           the tree-sitter queries, under Helix's names
@@ -56,6 +56,7 @@ def vscode():
     for lang in LANGS:
         shutil.copyfile(os.path.join(HERE, "textmate", f"{lang['tm']}.tmLanguage.json"), os.path.join(d, "syntaxes", f"{lang['tm']}.tmLanguage.json"))
     shutil.copyfile(os.path.join(HERE, "lsp", "fahr-lsp.js"), os.path.join(d, "server", "fahr-lsp.js"))
+    shutil.copyfile(os.path.join(HERE, "dap", "fahr-dap.js"), os.path.join(d, "server", "fahr-dap.js"))
 
 
 def head():
@@ -85,6 +86,7 @@ def zed():
         lines += [f"[grammars.{lang['grammar']}]", f'repository = "file://{HERE}"', f'rev = "{rev or "COMMIT-THIS-REPOSITORY-FIRST"}"',
                   f'path = "tree-sitter/tree-sitter-{lang["grammar"]}"', ""]
     lines += ["[language_servers.fahr-lsp]", 'name = "fahr-lsp"', "languages = " + toml_list([l["name"] for l in LANGS]), ""]
+    lines += ["[debug_adapters.fahr]", 'schema_path = "debug_adapter_schemas/fahr.json"', ""]
     open(os.path.join(d, "extension.toml"), "w").write("\n".join(lines))
     for lang in LANGS:
         ld = os.path.join(d, "languages", lang["id"])

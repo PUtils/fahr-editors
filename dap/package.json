@@ -1,0 +1,10 @@
+{
+  "name": "fahr-dap",
+  "version": "0.1.0",
+  "description": "A debug adapter for nanoFahr programs over nfdbg, forwards and back: .nfb, .nfahr and .fahr",
+  "license": "MIT",
+  "bin": { "fahr-dap": "fahr-dap.js" },
+  "files": ["fahr-dap.js"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test.js && node test_fahr.js" }
+}

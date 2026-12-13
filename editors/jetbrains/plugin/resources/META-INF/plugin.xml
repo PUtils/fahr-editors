@@ -1,0 +1,34 @@
+<idea-plugin>
+  <id>fahr</id>
+  <name>Fahr</name>
+  <version>0.1.0</version>
+  <vendor>Fahr</vendor>
+  <description><![CDATA[
+    Fahr, microFahr, nanoFahr assembly and the Fahr prover's language: highlighting from the TextMate grammars, and frc's, mfc's and nfas's
+    diagnostics, quick fixes, hover and go to definition from fahr-lsp, and a debugger that steps back as well as forward, from fahr-dap,
+    through LSP4IJ.
+  ]]></description>
+  <idea-version since-build="242"/>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>org.jetbrains.plugins.textmate</depends>
+  <depends>com.redhat.devtools.lsp4ij</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <textmate.bundleProvider implementation="fahr.FahrBundleProvider"/>
+  </extensions>
+
+  <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
+    <server id="fahr-lsp" name="Fahr (fahr-lsp)" factoryClass="fahr.FahrLanguageServerFactory">
+      <description><![CDATA[fahr-lsp: frc's, mfc's and nfas's diagnostics, quick fixes, hover and go to definition.]]></description>
+    </server>
+    <fileNamePatternMapping patterns="*.fahr;*.ifahr" serverId="fahr-lsp" languageId="fahr"/>
+    <fileNamePatternMapping patterns="fahr.config" serverId="fahr-lsp" languageId="fahr-config"/>
+    <fileNamePatternMapping patterns="*.mfahr" serverId="fahr-lsp" languageId="mfahr"/>
+    <fileNamePatternMapping patterns="*.nfahr" serverId="fahr-lsp" languageId="nfahr"/>
+    <fileNamePatternMapping patterns="*.fp" serverId="fahr-lsp" languageId="fp"/>
+    <debugAdapterServer id="fahr-dap" name="Fahr (fahr-dap, over nfdbg)" factoryClass="fahr.FahrDebugAdapterFactory">
+      <description><![CDATA[Debugs .fahr, .nfahr and .nfb programs in nanoFahr's nfdbg, forwards and back.]]></description>
+    </debugAdapterServer>
+  </extensions>
+</idea-plugin>

@@ -8,9 +8,10 @@ language (`.fp`, and the `spec`, `theorem` and `example` items of microFahr).
 | Tree-sitter grammars | One per language. Fahr's and `fahr.config`'s are written from the rules of Fahr's `docs/grammar.md` | [tree-sitter](tree-sitter/README.md) |
 | TextMate grammars | For editors without tree-sitter, from the same lists of words | [textmate](textmate/README.md) |
 | `fahr-lsp` | A language server: frc's, mfc's and nfas's diagnostics on save, `frc fix` as a quick fix, hover from the reference, go to definition | [lsp](lsp/README.md) |
-| VS Code | TextMate highlighting, `fahr-lsp`, and commands for `frc build`, `check`, `prove`, `hol`, `asm` and the HOL4 check | [editors/vscode](editors/vscode/README.md) |
-| Zed | Tree-sitter highlighting, `fahr-lsp`, and tasks | [editors/zed](editors/zed/README.md) |
-| JetBrains (CLion, IntelliJ) | The TextMate bundle, `fahr-lsp` through LSP4IJ, and External Tools | [editors/jetbrains](editors/jetbrains/README.md) |
+| `fahr-dap` | A debug adapter over nanoFahr's `nfdbg`: breakpoints and steps in `.fahr`, `.nfahr` and `.nfb` programs, forwards and back | [dap](dap/README.md) |
+| VS Code | TextMate highlighting, `fahr-lsp`, `fahr-dap`, and commands for `frc build`, `check`, `prove`, `hol`, `asm` and the HOL4 check | [editors/vscode](editors/vscode/README.md) |
+| Zed | Tree-sitter highlighting, `fahr-lsp`, `fahr-dap`, and tasks | [editors/zed](editors/zed/README.md) |
+| JetBrains (CLion, IntelliJ) | A plugin: the TextMate grammars, and `fahr-lsp` and `fahr-dap` through LSP4IJ; External Tools | [editors/jetbrains](editors/jetbrains/README.md) |
 | Sublime Text, Helix, Neovim | Grammars and configuration | [sublime](editors/sublime/README.md), [helix](editors/helix/languages.toml), [neovim](editors/neovim/fahr.lua) |
 
 ## Building
@@ -20,7 +21,7 @@ make            # grammars from ../Fahr/docs/grammar.md, parsers, TextMate gramm
 make check      # the grammars against Fahr's examples, the TextMate grammars with VS Code's engine, and the server's test
 ```
 
-`make` needs the tree-sitter CLI 0.25 as `TREE_SITTER`, and the Fahr repository next to this one or as `FAHR`. The generated parsers and packages
+`make` installs the tree-sitter CLI 0.25 into `tools/tree-sitter-cli` with npm (or uses `TREE_SITTER`), and needs the Fahr repository next to this one or as `FAHR`. The generated parsers and packages
 are kept in the repository, so installing needs neither.
 
 ## What is checked

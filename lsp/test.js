@@ -80,9 +80,10 @@ async function main() {
   let d = await open('a.fahr', 'ngc void f() {\n    panic i64 x = 1\n}\n');
   ok(d.length === 1 && d[0].severity === 1 && d[0].source === 'frc', 'one error from frc');
   ok(d[0].range.start.line === 2 && d[0].message.startsWith('expected ; here, not }'), `the error is where frc says: ${JSON.stringify(d[0])}`);
-  ok(/The reason is|What you can do/.test(d[0].message), 'the long form is in the message');
+  ok(/The reason is/.test(d[0].message) && /frc explain F\d+/.test(d[0].message), `the reason and what to do are in the message: ${d[0].message}`);
+  ok(/^F\d+$/.test(d[0].code) && /^file:.*docs\/grammar\.md#/.test(d[0].codeDescription.href), `the code links to the grammar: ${d[0].code} ${JSON.stringify(d[0].codeDescription)}`);
   const actions = (await request('textDocument/codeAction', { textDocument: { uri: uri('a.fahr') }, range: d[0].range, context: { diagnostics: d } })).result;
-  ok(actions.length === 1 && actions[0].title.startsWith('frc fix'), `frc fix is offered: ${JSON.stringify(actions)}`);
+  ok(actions.length === 1 && actions[0].title.startsWith('frc fix') && actions[0].isPreferred, `frc fix is offered: ${JSON.stringify(actions)}`);
   const edit = actions[0].edit.changes[uri('a.fahr')][0];
   ok(edit.newText === '    panic i64 x = 1;\n' && edit.range.start.line === 1, `the fix adds the ; ${JSON.stringify(edit)}`);
   ok(fs.readFileSync(path.join(dir, 'a.fahr'), 'utf8') === 'ngc void f() {\n    panic i64 x = 1\n}\n', 'the file itself is not changed');
@@ -91,11 +92,20 @@ async function main() {
   d = await save('a.fahr', 'ngc void f() {\n    panic i64 x = 1;\n}\n');
   ok(d.length === 0, `no diagnostics once it is right: ${JSON.stringify(d)}`);
 
-  // An error without a fix, with carets three wide.
+  // An error with choices, with carets three wide.
   d = await save('a.fahr', 'ngc void f() {\n    i64 x = 1;\n}\n');
   ok(d.length === 1 && d[0].range.start.character === 4 && d[0].range.end.character === 7, `i64 is underlined: ${JSON.stringify(d[0] && d[0].range)}`);
+  const choices = (await request('textDocument/codeAction', { textDocument: { uri: uri('a.fahr') }, range: d[0].range, context: { diagnostics: d } })).result;
+  ok(choices.length === 5 && choices.every(c => !c.isPreferred) && choices[0].title.includes('panic'), `frc fix's choices: ${JSON.stringify(choices.map(c => c.title))}`);
+  const bare = d.map(x => ({ range: x.range, message: x.message, severity: x.severity, source: x.source }));
+  const again = (await request('textDocument/codeAction', { textDocument: { uri: uri('a.fahr') }, range: d[0].range, context: { diagnostics: bare } })).result;
+  ok(again.length === 5, `the choices without the diagnostic's data: ${again.length}`);
+  ok(choices[0].edit.changes[uri('a.fahr')][0].newText === '    panic i64 x = 1;\n', `the first choice writes panic: ${JSON.stringify(choices[0].edit)}`);
+
+  // An error with neither a fix nor choices.
+  d = await save('a.fahr', 'ngc void f() {\n    ret 1 +;\n}\n');
   const none = (await request('textDocument/codeAction', { textDocument: { uri: uri('a.fahr') }, range: d[0].range, context: { diagnostics: d } })).result;
-  ok(none.length === 0, 'no fix where frc fix has none');
+  ok(d.length >= 1 && none.length === 0, `no fix where frc fix has none: ${JSON.stringify(d.map(x => x.message.split('\n')[0]))} ${JSON.stringify(none.map(c => c.title))}`);
 
   // fahr.config is checked as itself.
   d = await open('fahr.config', 'memory ngc all;\n');

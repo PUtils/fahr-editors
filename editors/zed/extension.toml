@@ -9,29 +9,32 @@ repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
 
 [grammars.fahr]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "177d4a3fec315240afba71507416347e4f4277d9"
+rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
 path = "tree-sitter/tree-sitter-fahr"
 
 [grammars.fahr_config]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "177d4a3fec315240afba71507416347e4f4277d9"
+rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
 path = "tree-sitter/tree-sitter-fahr_config"
 
 [grammars.mfahr]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "177d4a3fec315240afba71507416347e4f4277d9"
+rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
 path = "tree-sitter/tree-sitter-mfahr"
 
 [grammars.nfahr]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "177d4a3fec315240afba71507416347e4f4277d9"
+rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
 path = "tree-sitter/tree-sitter-nfahr"
 
 [grammars.fp]
 repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "177d4a3fec315240afba71507416347e4f4277d9"
+rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
 path = "tree-sitter/tree-sitter-fp"
 
 [language_servers.fahr-lsp]
 name = "fahr-lsp"
 languages = ["Fahr", "fahr.config", "microFahr", "nanoFahr assembly", "Fahr prover"]
+
+[debug_adapters.fahr]
+schema_path = "debug_adapter_schemas/fahr.json"

@@ -8,3 +8,5 @@ tree-sitter/*/*.dSYM
 editors/zed/grammars/
 editors/zed/extension.wasm
 *.vsix
+.nanofahr-build/
+editors/jetbrains/plugin/build/

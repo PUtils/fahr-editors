@@ -4,8 +4,8 @@ A language server for Fahr, microFahr, nanoFahr assembly and the prover's langua
 
 | | |
 |---|---|
-| **Diagnostics** | The compilers' own, run on the file as saved, when it is opened and each time it is saved: `frc check` for `.fahr`, `.ifahr` and `fahr.config`, `mfc --check` for `.mfahr`, `nfas` for `.nfahr`. Each of frc's messages has its long form, the reason and what you can do, and is underlined where frc's carets are |
-| **Quick fix** | `frc fix`'s change for the first error, as an edit to undo like any other. It is made with frc's own fix tables, and the file is not written |
+| **Diagnostics** | The compilers' own, run on the file as saved, when it is opened and each time it is saved: `frc check` for `.fahr`, `.ifahr` and `fahr.config`, `mfc --check` for `.mfahr`, `nfas` for `.nfahr`. frc is asked for `--json`: each message has the reason and what you can do, is underlined from where it starts to where it ends, and its code links to the reference page about it. An frc without `--json` is read in its short and long forms |
+| **Quick fix** | `frc fix`'s change for an error, or each of its choices where the error needs one, as an edit to undo like any other. They come from `frc check --json`, and the file is not written |
 | **Hover** | The word's entry in Fahr's `docs/reference`, and microFahr's page for it; microFahr's reference for `.mfahr`; nanoFahr's `docs/assembly.md` for an instruction or directive |
 | **Go to definition, outline** | Functions, structs, enums, traits, protocols, labels, globals, specs and theorems, in the file, the open files and their folder |
 
@@ -27,3 +27,5 @@ function, which editors' problem panes read. The rest of what `frc prove` says i
 ```bash
 FAHR_FRC=../Fahr/frc/frc FAHR_MFC=../microFahr/build/mfc FAHR_NFAS=../microFahr/build/nfas node test.js
 ```
+
+`FAHR_LSP_TRACE=FILE`, or the setting `trace`, makes the server append a line to FILE for each message: what the editor asked, and how many diagnostics it sent for which file.
