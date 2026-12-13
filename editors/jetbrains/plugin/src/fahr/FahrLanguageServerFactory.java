@@ -22,6 +22,7 @@ public final class FahrLanguageServerFactory implements LanguageServerFactory {
         Path server = FahrPlugin.home().resolve("server").resolve("fahr-lsp.js");
         GeneralCommandLine line = new GeneralCommandLine(node(), server.toString(), "--stdio")
                 .withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.CONSOLE);
+        FahrSettings.get().putEnvironment(line.getEnvironment());
         if (project.getBasePath() != null) line.withWorkDirectory(project.getBasePath());
         return new OSProcessStreamConnectionProvider(line);
     }

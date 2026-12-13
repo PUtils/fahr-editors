@@ -11,14 +11,30 @@ server and the debugger run through the [LSP4IJ](https://plugins.jetbrains.com/p
    says which IDE). It writes `plugin/build/Fahr.zip`.
 3. **Settings → Plugins → ⚙ → Install Plugin from Disk**, and choose `Fahr.zip`; or unzip it into the IDE's `plugins` folder. Restart the IDE.
 
-The plugin carries `fahr-lsp.js` and `fahr-dap.js`, and runs them with `node` from the login shell's PATH (`FAHR_NODE` says which). `fahr-lsp`
-finds frc, mfc and nfas as its [README](../../lsp/README.md) says; `FAHR_FRC`, `FAHR_MFC` and `FAHR_NFAS` in the environment say where they are.
+The plugin carries `fahr-lsp.js` and `fahr-dap.js`, and runs them with `node` from the login shell's PATH (`FAHR_NODE` says which).
+
+**Settings → Languages & Frameworks → Fahr** says where frc, mfc, nfas and nfdbg are. Empty, they are looked for as fahr-lsp's
+[README](../../lsp/README.md) says: on PATH, or above the file. A change applies when the language server restarts (**Language Servers**
+tool window, or reopening the project).
 
 ## Debugging
 
 **Run → Edit Configurations → + → Debug Adapter Protocol**, server **Fahr (fahr-dap, over nfdbg)**, and the program as the file: a `.fahr`,
-`.nfahr` or `.nfb`. With no file, the one open in the editor. Parameters in the configuration's JSON, as `{"nfdbg": "…/nanoFahr/build/nfdbg"}`,
-say where the tools are, if not on PATH.
+`.nfahr` or `.nfb`. With no file, the one open in the editor. Line breakpoints in those files, Step Over and Into, Step Back, the registers
+and the machine's state; the launch JSON can set `"stopOnEntry": true`. The same configuration as a file, in `.idea/runConfigurations/`:
+
+```xml
+<component name="ProjectRunConfigurationManager">
+  <configuration name="Debug count.nfahr" type="DAPConfiguration" factoryName="DAPConfiguration">
+    <option name="file" value="$PROJECT_DIR$/count.nfahr" />
+    <option name="debugMode" value="LAUNCH" />
+    <option name="launchConfiguration" value="{&quot;request&quot;: &quot;launch&quot;, &quot;program&quot;: &quot;${file}&quot;}" />
+    <option name="serverId" value="fahr-dap" />
+    <option name="serverName" value="Fahr (fahr-dap, over nfdbg)" />
+    <method v="2" />
+  </configuration>
+</component>
+```
 
 ## Commands
 

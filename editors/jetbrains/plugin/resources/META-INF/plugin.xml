@@ -15,6 +15,8 @@
   <depends>com.redhat.devtools.lsp4ij</depends>
 
   <extensions defaultExtensionNs="com.intellij">
+    <applicationService serviceImplementation="fahr.FahrSettings"/>
+    <applicationConfigurable parentId="language" id="fahr.settings" displayName="Fahr" instance="fahr.FahrConfigurable"/>
     <textmate.bundleProvider implementation="fahr.FahrBundleProvider"/>
   </extensions>
 

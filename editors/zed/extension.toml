@@ -1,35 +1,35 @@
-# Written by tools/sync_editors.py. The grammars are this repository's, at the commit it was run at.
+# Written by tools/sync_editors.py. The grammars are this repository's, at the commit it was run at, which has to be pushed.
 id = "fahr"
 name = "Fahr"
 version = "0.1.0"
 schema_version = 1
 authors = []
 description = "Fahr, microFahr, nanoFahr assembly and the Fahr prover: tree-sitter highlighting, and frc's diagnostics through fahr-lsp"
-repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
+repository = "https://github.com/PUtils/fahr-editors.git"
 
 [grammars.fahr]
-repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
+repository = "https://github.com/PUtils/fahr-editors.git"
+rev = "734dd006854e11b287394f78174be2904f5727ba"
 path = "tree-sitter/tree-sitter-fahr"
 
 [grammars.fahr_config]
-repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
+repository = "https://github.com/PUtils/fahr-editors.git"
+rev = "734dd006854e11b287394f78174be2904f5727ba"
 path = "tree-sitter/tree-sitter-fahr_config"
 
 [grammars.mfahr]
-repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
+repository = "https://github.com/PUtils/fahr-editors.git"
+rev = "734dd006854e11b287394f78174be2904f5727ba"
 path = "tree-sitter/tree-sitter-mfahr"
 
 [grammars.nfahr]
-repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
+repository = "https://github.com/PUtils/fahr-editors.git"
+rev = "734dd006854e11b287394f78174be2904f5727ba"
 path = "tree-sitter/tree-sitter-nfahr"
 
 [grammars.fp]
-repository = "file:///Users/vladyavdoshenko/CLionProjects/fahr-editors"
-rev = "025772fdfc909ef6e4b1d225962053d4a72b484d"
+repository = "https://github.com/PUtils/fahr-editors.git"
+rev = "734dd006854e11b287394f78174be2904f5727ba"
 path = "tree-sitter/tree-sitter-fp"
 
 [language_servers.fahr-lsp]

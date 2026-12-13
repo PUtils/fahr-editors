@@ -37,6 +37,7 @@ final class FahrDebugAdapterDescriptor extends DebugAdapterDescriptor {
         Path dap = FahrPlugin.home().resolve("server").resolve("fahr-dap.js");
         GeneralCommandLine line = new GeneralCommandLine(FahrLanguageServerFactory.node(), dap.toString())
                 .withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.CONSOLE);
+        FahrSettings.get().putEnvironment(line.getEnvironment());
         return startServer(line);
     }
 
@@ -56,6 +57,12 @@ final class FahrDebugAdapterDescriptor extends DebugAdapterDescriptor {
         if (program != null && !params.containsKey("program")) params.put("program", program);
         params.putIfAbsent("stopOnEntry", true);
         return params;
+    }
+
+    /** LSP4IJ sends a line breakpoint to the adapter only in a file this says yes to. */
+    @Override
+    public boolean isDebuggableFile(@NotNull VirtualFile file, @NotNull com.intellij.openapi.project.Project project) {
+        return debuggable(file.getName());
     }
 
     @Override

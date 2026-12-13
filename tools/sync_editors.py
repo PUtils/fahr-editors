@@ -64,6 +64,15 @@ def head():
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+def repository():
+    """The remote's https URL, which Zed can fetch from anywhere; else this folder, for a repository with no remote."""
+    r = subprocess.run(["git", "remote", "get-url", "origin"], cwd=HERE, capture_output=True, text=True)
+    url = r.stdout.strip() if r.returncode == 0 else ""
+    if url.startswith("git@github.com:"):
+        url = "https://github.com/" + url[len("git@github.com:"):]
+    return url or "file://" + HERE
+
+
 def toml_list(xs):
     return "[" + ", ".join(json.dumps(x) for x in xs) + "]"
 
@@ -71,19 +80,20 @@ def toml_list(xs):
 def zed():
     d = os.path.join(ED, "zed")
     rev = head()
+    repo = repository()
     lines = [
-        "# Written by tools/sync_editors.py. The grammars are this repository's, at the commit it was run at.",
+        "# Written by tools/sync_editors.py. The grammars are this repository's, at the commit it was run at, which has to be pushed.",
         'id = "fahr"',
         'name = "Fahr"',
         'version = "0.1.0"',
         "schema_version = 1",
         "authors = []",
         'description = "Fahr, microFahr, nanoFahr assembly and the Fahr prover: tree-sitter highlighting, and frc\'s diagnostics through fahr-lsp"',
-        'repository = "file://' + HERE + '"',
+        f'repository = "{repo}"',
         "",
     ]
     for lang in LANGS:
-        lines += [f"[grammars.{lang['grammar']}]", f'repository = "file://{HERE}"', f'rev = "{rev or "COMMIT-THIS-REPOSITORY-FIRST"}"',
+        lines += [f"[grammars.{lang['grammar']}]", f'repository = "{repo}"', f'rev = "{rev or "COMMIT-THIS-REPOSITORY-FIRST"}"',
                   f'path = "tree-sitter/tree-sitter-{lang["grammar"]}"', ""]
     lines += ["[language_servers.fahr-lsp]", 'name = "fahr-lsp"', "languages = " + toml_list([l["name"] for l in LANGS]), ""]
     lines += ["[debug_adapters.fahr]", 'schema_path = "debug_adapter_schemas/fahr.json"', ""]
