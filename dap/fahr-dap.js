@@ -46,9 +46,9 @@ function tool(name, given) {
   return fs.existsSync(near) ? near : null;
 }
 
-function run(cmd, args, cwd) {
+function run(cmd, args, cwd, extraEnv) {
   return new Promise(resolve => {
-    cp.execFile(cmd, args, { cwd, env: { ...process.env, FRC_LOG: 'no' }, maxBuffer: 64 << 20 }, (err, stdout, stderr) => {
+    cp.execFile(cmd, args, { cwd, env: { ...process.env, FRC_LOG: 'no', ...extraEnv }, maxBuffer: 64 << 20 }, (err, stdout, stderr) => {
       resolve({ code: err ? (typeof err.code === 'number' ? err.code : -1) : 0, stdout: String(stdout), stderr: String(stderr), error: err && typeof err.code !== 'number' ? err.message : null });
     });
   });
@@ -101,10 +101,12 @@ async function runPlan(args, say) {
     if (!frc) throw new Error('frc was not found: set frc in the settings or the launch configuration, or FAHR_FRC');
     const exe = path.join(dir, path.basename(program, ext));
     say(`frc build ${path.basename(program)}\n`);
-    const r = await run(frc, ['build', path.basename(program), '-o', exe], path.dirname(program));
-    const told = (r.stderr + r.stdout).trim();
-    if (r.code !== 0 || !fs.existsSync(exe)) throw new Error(`frc build ${path.basename(program)}:\n${told || r.error || ''}`);
+    // frc colours its report only on a terminal; editors' consoles show colour too, so it is asked for, unless NO_COLOR or FRC_COLOR says.
+    const color = process.env.FRC_COLOR || (process.env.NO_COLOR ? 'never' : 'always');
+    const r = await run(frc, ['build', path.basename(program), '-o', exe], path.dirname(program), { FRC_COLOR: color });
+    const told = (r.stdout + r.stderr).trim();
     if (told) say(told + '\n');
+    if (r.code !== 0 || !fs.existsSync(exe)) throw new Error(`frc build ${path.basename(program)} failed${r.error ? ': ' + r.error : ''}`);
     return { cmd: exe, args: extra, cwd: path.dirname(program), dir, native: true };
   }
   const nfrun = tool('nfrun', args.nfrun);
@@ -133,7 +135,7 @@ function ending(plan, code, signal) {
 
 // `fahr-dap --run FILE [ARGS...]`: builds and runs it here, with this terminal's stdin, stdout and stderr; exits with its status.
 async function runHere(file, extra) {
-  const say = text => process.stderr.write(text);
+  const say = text => process.stdout.write(text);
   let plan;
   try {
     plan = await runPlan({ program: file, args: extra }, say);
