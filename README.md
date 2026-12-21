@@ -1,5 +1,7 @@
 # Fahr editors
 
+> **Work in progress — not finished.** Fahr editor support is under active development and incomplete — language coverage and features are still changing, and it is not ready for production use. It is public so the work can be followed and built on as it develops.
+
 Editor support for the Fahr family: Fahr (`.fahr`, `.ifahr`, `fahr.config`), microFahr (`.mfahr`), nanoFahr assembly (`.nfahr`) and the prover's
 language (`.fp`, and the `spec`, `theorem` and `example` items of microFahr).
 
