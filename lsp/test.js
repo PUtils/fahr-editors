@@ -88,9 +88,9 @@ async function main() {
   ok(edit.newText === '    panic i64 x = 1;\n' && edit.range.start.line === 1, `the fix adds the ; ${JSON.stringify(edit)}`);
   ok(fs.readFileSync(path.join(dir, 'a.fahr'), 'utf8') === 'ngc void f() {\n    panic i64 x = 1\n}\n', 'the file itself is not changed');
 
-  // Saved right, the error goes.
+  // Saved right, the error goes. frc may still warn about the program: only errors are counted.
   d = await save('a.fahr', 'ngc void f() {\n    panic i64 x = 1;\n}\n');
-  ok(d.length === 0, `no diagnostics once it is right: ${JSON.stringify(d)}`);
+  ok(!d.some(x => x.severity === 1), `no error once it is right: ${JSON.stringify(d)}`);
 
   // An error with choices, with carets three wide.
   d = await save('a.fahr', 'ngc void f() {\n    i64 x = 1;\n}\n');

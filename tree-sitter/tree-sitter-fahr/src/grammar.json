@@ -980,7 +980,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "type"
+              "name": "thrown"
             },
             {
               "type": "REPEAT",
@@ -993,7 +993,7 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "type"
+                    "name": "thrown"
                   }
                 ]
               }
@@ -1003,6 +1003,19 @@
               "value": ")"
             }
           ]
+        }
+      ]
+    },
+    "thrown": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "type"
+        },
+        {
+          "type": "STRING",
+          "value": "Undefined"
         }
       ]
     },
@@ -2575,12 +2588,26 @@
           "value": "("
         },
         {
-          "type": "SYMBOL",
-          "name": "type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_name"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "type"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_name"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": "Undefined"
+            }
+          ]
         },
         {
           "type": "STRING",

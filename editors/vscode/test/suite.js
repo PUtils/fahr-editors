@@ -67,7 +67,8 @@ async function run() {
   await vscode.workspace.applyEdit(actions[0].edit);
   ok(doc.getText() === 'ngc void f() {\n    panic i64 x = 1;\n}\n', `the fix adds the ;: ${JSON.stringify(doc.getText())}`);
   await doc.save();
-  await waitFor('the error to go on save', () => diagnostics(doc).length === 0);
+  // frc may still warn about the program: only errors are counted.
+  await waitFor('the error to go on save', () => !diagnostics(doc).some(x => x.severity === vscode.DiagnosticSeverity.Error));
   ok(true, 'saved, the error goes');
 
   // An error that needs a choice: one quick fix for each.

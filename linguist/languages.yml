@@ -1,0 +1,56 @@
+# Entries for lib/linguist/languages.yml in github-linguist/linguist, one per language of the Fahr family that has a grammar.
+# Each goes into that file at its place in alphabetical order (case-insensitive), as the file keeps them. The language_id values are what
+# Linguist's script/update-ids computes from each name; SUBMISSION.md says why each colour and Ace mode was chosen.
+Fahr:
+  type: programming
+  color: "#BB561B"
+  aliases:
+  - fahr
+  extensions:
+  - ".fahr"
+  - ".ifahr"
+  tm_scope: source.fahr
+  ace_mode: text
+  language_id: 988640702
+Fahr prover:
+  type: programming
+  color: "#5F1FAD"
+  aliases:
+  - fp
+  - fahr-prover
+  extensions:
+  - ".fp"
+  tm_scope: source.fp
+  ace_mode: text
+  language_id: 240209715
+fahr.config:
+  type: data
+  color: "#A38075"
+  aliases:
+  - fahr-config
+  filenames:
+  - fahr.config
+  tm_scope: source.fahr-config
+  ace_mode: text
+  language_id: 790992327
+microFahr:
+  type: programming
+  color: "#F4B371"
+  aliases:
+  - mfahr
+  extensions:
+  - ".mfahr"
+  tm_scope: source.mfahr
+  ace_mode: text
+  language_id: 986079704
+nanoFahr assembly:
+  type: programming
+  color: "#652B15"
+  aliases:
+  - nfahr
+  - nanofahr
+  extensions:
+  - ".nfahr"
+  tm_scope: source.nfahr
+  ace_mode: assembly_x86
+  language_id: 985135724

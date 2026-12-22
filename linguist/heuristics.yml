@@ -1,0 +1,9 @@
+# For lib/linguist/heuristics.yml in github-linguist/linguist. Linguist gives .fp to GLSL (fragment programs), so a .fp needs telling
+# apart: a Fahr prover file has top-level theorem, spec or example items, which no GLSL or ARB program begins a line with. The .fp entry
+# goes in the file's disambiguations, in order of extension; GLSL stays the default.
+disambiguations:
+- extensions: ['.fp']
+  rules:
+  - language: Fahr prover
+    pattern: '^\s*(?:theorem|spec|example)\s+[\w<]'
+  - language: GLSL
