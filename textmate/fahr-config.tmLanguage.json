@@ -33,7 +33,7 @@
    "name": "keyword.other.option.fahr-config"
   },
   {
-   "match": "(?<![\\w-])(?:recursive|function|channel|disable|exclude|machine|unbound|version|delete|enable|folder|latest|listen|little|manual|nondet|random|strict|throws|vendor|array|async|build|cache|error|files|first|print|round|short|write|auto|each|file|infi|lazy|lock|long|read|all|big|end|git|lib|net|ngc|gc)(?![\\w-])",
+   "match": "(?<![\\w-])(?:fileerror|recursive|function|obstruct|channel|disable|exclude|machine|unbound|version|create|delete|enable|folder|latest|listen|little|manual|nondet|random|remove|reveal|strict|throws|vendor|worker|array|async|build|cache|error|files|first|limit|print|round|short|write|auto|both|each|file|infi|jspi|lazy|lock|long|read|all|big|end|git|lib|net|ngc|web|gc|c)(?![\\w-])",
    "name": "constant.language.fahr-config"
   },
   {

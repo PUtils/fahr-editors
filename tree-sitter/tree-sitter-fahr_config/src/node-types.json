@@ -4,11 +4,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "integer",
+          "named": true
+        },
+        {
+          "type": "right",
           "named": true
         },
         {
@@ -69,6 +73,11 @@
   },
   {
     "type": "ordered_word",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "right",
     "named": true,
     "fields": {}
   },
@@ -184,7 +193,15 @@
     "named": false
   },
   {
+    "type": "both",
+    "named": false
+  },
+  {
     "type": "build",
+    "named": false
+  },
+  {
+    "type": "c",
     "named": false
   },
   {
@@ -206,6 +223,10 @@
   },
   {
     "type": "compatible",
+    "named": false
+  },
+  {
+    "type": "create",
     "named": false
   },
   {
@@ -261,6 +282,10 @@
     "named": false
   },
   {
+    "type": "fileerror",
+    "named": false
+  },
+  {
     "type": "files",
     "named": false
   },
@@ -301,6 +326,10 @@
     "named": true
   },
   {
+    "type": "jspi",
+    "named": false
+  },
+  {
     "type": "latest",
     "named": false
   },
@@ -314,6 +343,10 @@
   },
   {
     "type": "libs",
+    "named": false
+  },
+  {
+    "type": "limit",
     "named": false
   },
   {
@@ -357,6 +390,10 @@
     "named": false
   },
   {
+    "type": "obstruct",
+    "named": false
+  },
+  {
     "type": "order",
     "named": false
   },
@@ -389,7 +426,15 @@
     "named": false
   },
   {
+    "type": "remove",
+    "named": false
+  },
+  {
     "type": "report",
+    "named": false
+  },
+  {
+    "type": "reveal",
     "named": false
   },
   {
@@ -430,6 +475,14 @@
   },
   {
     "type": "version",
+    "named": false
+  },
+  {
+    "type": "web",
+    "named": false
+  },
+  {
+    "type": "worker",
     "named": false
   },
   {

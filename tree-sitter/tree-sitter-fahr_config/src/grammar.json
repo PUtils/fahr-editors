@@ -437,6 +437,36 @@
           "members": [
             {
               "type": "STRING",
+              "value": "fileerror"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "obstruct"
+                },
+                {
+                  "type": "STRING",
+                  "value": "reveal"
+                },
+                {
+                  "type": "STRING",
+                  "value": "both"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
               "value": "report"
             },
             {
@@ -470,6 +500,36 @@
                 },
                 {
                   "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "web"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "worker"
+                },
+                {
+                  "type": "STRING",
+                  "value": "jspi"
+                },
+                {
+                  "type": "STRING",
+                  "value": "c"
                 }
               ]
             },
@@ -965,32 +1025,14 @@
                   "name": "string"
                 },
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "read"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "write"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "right"
                 },
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "read"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "write"
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "right"
                   }
                 }
               ]
@@ -1025,12 +1067,59 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "limit"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "files"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "net"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "integer"
+                }
+              ]
             }
           ]
         },
         {
           "type": "STRING",
           "value": ";"
+        }
+      ]
+    },
+    "right": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "read"
+        },
+        {
+          "type": "STRING",
+          "value": "write"
+        },
+        {
+          "type": "STRING",
+          "value": "create"
+        },
+        {
+          "type": "STRING",
+          "value": "remove"
         }
       ]
     },
