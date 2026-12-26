@@ -553,6 +553,83 @@ function completions(uri) {
   return items;
 }
 
+// ---------- Scope: a function's parameters, for go to definition ----------
+// The symbol layer above and this one are the symbol-index API that the handlers use: declarations() for the file's own symbols, and the
+// parameters of the function around the cursor. Both read the source, so they hold whatever a file does with @ definitions. A later change can
+// back this with `frc symbols` (declarations and references with their places, resolved by frc itself) without the handlers changing: the names
+// resolved here would come from frc, which also brings locals, call sites and renaming that the source alone cannot resolve as surely.
+
+function offsetOf(text, line, col) {
+  const lines = text.split('\n');
+  let off = 0;
+  for (let i = 0; i < line && i < lines.length; i++) off += lines[i].length + 1;
+  return off + col;
+}
+
+function lineColOf(text, off) {
+  const upto = text.slice(0, off);
+  const nl = upto.lastIndexOf('\n');
+  return { line: (upto.match(/\n/g) || []).length, col: off - (nl + 1) };
+}
+
+// The line range of every top-level { } block, by brace depth, with comments and texts left out so their braces do not count.
+function topLevelBlocks(text) {
+  const out = [];
+  let depth = 0, open = null;
+  text.split('\n').forEach((line, row) => {
+    const code = line.replace(/\/\/.*$/, '').replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/'(?:\\.|[^'\\])*'/g, "''");
+    for (const c of code) {
+      if (c === '{') { if (depth === 0) open = row; depth++; }
+      else if (c === '}') { depth = Math.max(0, depth - 1); if (depth === 0 && open !== null) { out.push({ open, end: row }); open = null; } }
+    }
+  });
+  return out;
+}
+
+// The parameters of the function whose name is at declaration d: the names in the parentheses after the name, with where each is.
+function parametersOf(text, d) {
+  const start = offsetOf(text, d.line, d.col + d.name.length);
+  const open = text.indexOf('(', start);
+  if (open < 0) return [];
+  let depth = 0, close = -1;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (c === '(') depth++;
+    else if (c === ')' && --depth === 0) { close = i; break; }
+  }
+  if (close < 0) return [];
+  const inner = text.slice(open + 1, close);
+  const params = [];
+  let d2 = 0, from = 0;
+  for (let i = 0; i <= inner.length; i++) {
+    const c = inner[i];
+    if (c === '(' || c === '[' || c === '<') d2++;
+    else if (c === ')' || c === ']' || c === '>') d2--;
+    else if (i === inner.length || (c === ',' && d2 === 0)) { params.push([from, inner.slice(from, i)]); from = i + 1; }
+  }
+  const out = [];
+  for (const [off, part] of params) {
+    // The name is the last identifier of the parameter (after its type and any range or modifiers).
+    const names = [...part.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)];
+    if (!names.length) continue;
+    const last = names[names.length - 1];
+    out.push({ name: last[0], ...lineColOf(text, open + 1 + off + last.index) });
+  }
+  return out;
+}
+
+// A parameter named `name` of the function the cursor is in, if any: go to definition tries this before the top-level declarations.
+function enclosingParameter(text, k, pos, name) {
+  if (k !== 'fahr' && k !== 'mfahr') return null;
+  const funcs = declarations(text, k).filter(d => d.kind === 12).sort((a, b) => a.line - b.line);
+  const block = topLevelBlocks(text).find(b => pos.line >= b.open && pos.line <= b.end);
+  if (!block) return null;
+  let decl = null;
+  for (const d of funcs) if (d.line <= block.open) decl = d; else break;
+  if (!decl || pos.line < decl.line) return null;
+  return parametersOf(text, decl).find(p => p.name === name) || null;
+}
+
 // ---------- The protocol ----------
 
 function pathToUri(p) {
@@ -741,6 +818,9 @@ async function handle(msg) {
       if (!word) return reply(null);
       const name = word.split('.').pop();
       const k = kind(uriToPath(uri));
+      // A parameter of the function around the cursor comes before anything at the top level.
+      const param = enclosingParameter(textOf(uri), k, params.position, name);
+      if (param) return reply([{ uri, range: { start: { line: param.line, character: param.col }, end: { line: param.line, character: param.col + name.length } } }]);
       const found = [];
       for (const u of candidates(uri)) {
         for (const d of declarations(textOf(u), k)) {
