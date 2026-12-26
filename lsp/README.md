@@ -8,7 +8,7 @@ A language server for Fahr, microFahr, nanoFahr assembly and the prover's langua
 | **Quick fix** | `frc fix`'s change for an error, or each of its choices where the error needs one, as an edit to undo like any other. They come from `frc check --json`, and the file is not written |
 | **Hover** | A symbol the program itself declares — a function, type, label or global — with its kind, its one-line signature and where it is defined; else the word's entry in Fahr's `docs/reference`, and microFahr's page for it; microFahr's reference for `.mfahr`; nanoFahr's `docs/assembly.md` for an instruction or directive |
 | **Completion** | The program's own symbols (as functions, structs, enums and so on) from the file, the open files and their folder, then the reference's words for the kind of file, each with the text the reference shows for it |
-| **Go to definition, outline** | Functions, structs, enums, traits, protocols, labels, globals, specs and theorems, in the file, the open files and their folder |
+| **Go to definition, outline** | A use of a parameter goes to that parameter in its own function's header first; otherwise functions, structs, enums, traits, protocols, labels, globals, specs and theorems, in the file, the open files and their folder |
 
 Symbol hover and completion read the source itself through the same declaration pass as the outline, so they work whatever a file does with `@`
 definitions. `frc tree` is the checked, macro-expanded program and carries no places, so it is not what these are built on.

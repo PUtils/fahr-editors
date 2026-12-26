@@ -119,6 +119,9 @@ async function main() {
   ok(h && /overflow mode|panic/i.test(h.contents.value), `hover on panic: ${JSON.stringify(h)}`);
   const def = (await request('textDocument/definition', { textDocument: { uri: uri('a.fahr') }, position: { line: 5, character: 9 } })).result;
   ok(def && def[0].range.start.line === 0 && def[0].range.start.character === 14, `twice is defined on line 1: ${JSON.stringify(def)}`);
+  // Scoped: a use of a parameter resolves to the parameter in its own function's header, not the top level.
+  const pdef = (await request('textDocument/definition', { textDocument: { uri: uri('a.fahr') }, position: { line: 1, character: 8 } })).result;
+  ok(pdef && pdef[0].range.start.line === 0 && pdef[0].range.start.character === 30, `n resolves to the parameter: ${JSON.stringify(pdef)}`);
   const syms = (await request('textDocument/documentSymbol', { textDocument: { uri: uri('a.fahr') } })).result;
   ok(syms.map(s => s.name).join(' ') === 'twice main', `the outline: ${JSON.stringify(syms.map(s => s.name))}`);
 
