@@ -122,6 +122,19 @@ async function main() {
   const syms = (await request('textDocument/documentSymbol', { textDocument: { uri: uri('a.fahr') } })).result;
   ok(syms.map(s => s.name).join(' ') === 'twice main', `the outline: ${JSON.stringify(syms.map(s => s.name))}`);
 
+  // Hover on the program's own function: its kind and one-line signature, not the reference.
+  const hs = (await request('textDocument/hover', { textDocument: { uri: uri('a.fahr') }, position: { line: 5, character: 9 } })).result;
+  ok(hs && /\*\*twice\*\* — function/.test(hs.contents.value) && hs.contents.value.includes('ngc panic i64 twice(panic i64 n)'),
+    `hover on twice shows its signature: ${JSON.stringify(hs)}`);
+  // Capability advertised.
+  ok(init.result.capabilities.completionProvider, 'completion is advertised');
+  // Completion offers the file's own symbols (as functions) and the reference's words.
+  const comp = (await request('textDocument/completion', { textDocument: { uri: uri('a.fahr') }, position: { line: 5, character: 8 } })).result;
+  const labels = comp.map(c => c.label);
+  const twice = comp.find(c => c.label === 'twice');
+  ok(twice && twice.kind === 3 && labels.includes('main'), `completion offers the file's functions: ${JSON.stringify(labels.slice(0, 10))}`);
+  ok(labels.some(l => ['panic', 'while', 'ret'].includes(l)), `completion offers the reference's words: ${JSON.stringify(labels.slice(0, 20))}`);
+
   // microFahr through mfc, and nanoFahr assembly through nfas.
   d = await open('b.mfahr', 'i64 main() {\n    i64 x = 1\n    ret x;\n}\n');
   ok(d.length === 1 && d[0].source === 'mfc' && d[0].range.start.line === 2, `mfc's error: ${JSON.stringify(d)}`);

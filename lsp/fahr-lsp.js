@@ -3,7 +3,8 @@
 //
 // Its diagnostics are the compilers' own: frc check for .fahr, .ifahr and fahr.config, mfc --check for .mfahr, nfas for .nfahr. They are run on
 // the file as saved, when it is opened and each time it is saved. A quick fix is frc fix's change, made with frc's own fix tables. Hover shows a
-// word's entry in the reference, and go to definition and the outline come from the declarations in the open files and their folders.
+// program's own symbol (a function, type, label or global) with its signature, or else a word's entry in the reference. Go to definition and the
+// outline come from the declarations in the open files and their folders; completion offers those symbols and the reference's words.
 //
 //   fahr-lsp [--stdio]            runs the server on stdin and stdout
 //   fahr-lsp prove FILE           runs frc prove FILE, and prints each function left open as FILE:LINE:COL: warning: ..., for an editor's problems
@@ -484,6 +485,74 @@ function hover(file, word) {
   return null;
 }
 
+// ---------- The program's own symbols, for hover and completion ----------
+// declarations() reads the raw source, so it works whatever a file does with @ definitions; frc tree, by contrast, is the checked and
+// macro-expanded program, with no places. So symbol hover and completion are built on declarations(), and are the same for every file.
+
+// A declaration's kind as a word, and as an LSP CompletionItemKind.
+const KIND_WORD = { 10: 'enum', 11: 'trait', 12: 'function', 13: 'global', 14: 'label', 20: 'label', 23: 'struct' };
+const COMPLETION_KIND = { 10: 13, 11: 8, 12: 3, 13: 6, 14: 21, 20: 21, 23: 22 }; // Enum, Interface, Function, Variable, Constant, Constant, Struct
+
+// The line a declaration is on, without its comment or its opening brace: a one-line signature.
+function signatureLine(text, line) {
+  return (text.split('\n')[line] || '').replace(/\/\/.*$/, '').replace(/\s*\{\s*$/, '').trimEnd().replace(/^\s+/, '');
+}
+
+// A hover for a symbol the program itself declares, searched for as go to definition searches: the open file first, then its folder.
+function symbolHover(uri, word) {
+  const k = kind(uriToPath(uri));
+  for (const u of candidates(uri)) {
+    const text = textOf(u);
+    for (const d of declarations(text, k)) {
+      if (d.name !== word) continue;
+      const label = KIND_WORD[d.kind] || 'symbol';
+      const where = u === uri ? `line ${d.line + 1}` : `${path.basename(uriToPath(u))}:${d.line + 1}`;
+      return `**${word}** — ${label}\n\n\`\`\`fahr\n${signatureLine(text, d.line)}\n\`\`\`\n\n*defined at ${where}*`;
+    }
+  }
+  return null;
+}
+
+// The reference's words for a kind of file, each with the short text shown for it, for completion.
+function referenceWords(file, k) {
+  const dir = path.dirname(file);
+  const out = new Map();
+  if (k === 'fahr' || k === 'config') {
+    const fahr = repo('Fahr', dir);
+    if (fahr) for (const [w, e] of fahrEntries(path.join(fahr, 'docs', 'reference', 'README.md'))) out.set(w, e.text || '');
+  } else if (k === 'mfahr') {
+    const micro = repo('microFahr', dir);
+    if (micro) for (const w of microEntries(path.join(micro, 'docs', 'reference', 'README.md')).keys()) out.set(w, '');
+  } else if (k === 'nfahr') {
+    const nano = repo('nanoFahr', dir);
+    if (nano) for (const [w, md] of assemblyEntries(path.join(nano, 'docs', 'assembly.md'))) out.set(w, md);
+  }
+  return out;
+}
+
+// Completion: the program's own symbols first, then the reference's words. The symbols win where a name is both.
+function completions(uri) {
+  const file = uriToPath(uri);
+  const k = kind(file);
+  const items = [];
+  const seen = new Set();
+  for (const u of candidates(uri)) {
+    for (const d of declarations(textOf(u), k)) {
+      if (seen.has(d.name)) continue;
+      seen.add(d.name);
+      items.push({ label: d.name, kind: COMPLETION_KIND[d.kind] || 6, detail: KIND_WORD[d.kind] || 'symbol' });
+    }
+  }
+  for (const [w, doc] of referenceWords(file, k)) {
+    if (!/^[A-Za-z_]/.test(w) || seen.has(w)) continue;
+    seen.add(w);
+    const item = { label: w, kind: 14, detail: 'Fahr' }; // Keyword
+    if (doc) item.documentation = { kind: 'markdown', value: doc };
+    items.push(item);
+  }
+  return items;
+}
+
 // ---------- The protocol ----------
 
 function pathToUri(p) {
@@ -626,6 +695,7 @@ async function handle(msg) {
           hoverProvider: true,
           definitionProvider: true,
           documentSymbolProvider: true,
+          completionProvider: { triggerCharacters: ['.'] },
           codeActionProvider: { codeActionKinds: ['quickfix'] },
         },
         serverInfo: { name: 'fahr-lsp', version: '0.1.0' },
@@ -658,9 +728,13 @@ async function handle(msg) {
     case 'textDocument/hover': {
       const uri = params.textDocument.uri;
       const word = wordAt(textOf(uri), params.position);
-      const md = word && hover(uriToPath(uri), word.replace(/^\./, word.startsWith('.') && kind(uriToPath(uri)) === 'nfahr' ? '.' : ''));
+      // The program's own symbol first, then the reference.
+      const md = word && (symbolHover(uri, word)
+        || hover(uriToPath(uri), word.replace(/^\./, word.startsWith('.') && kind(uriToPath(uri)) === 'nfahr' ? '.' : '')));
       return reply(md ? { contents: { kind: 'markdown', value: md } } : null);
     }
+    case 'textDocument/completion':
+      return reply(completions(params.textDocument.uri));
     case 'textDocument/definition': {
       const uri = params.textDocument.uri;
       const word = wordAt(textOf(uri), params.position);
